@@ -16,8 +16,8 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 
 ## Phase 1: Scaffold
 
-- [ ] Task: Add `pyproject.toml` (uv) with fastapi, uvicorn, httpx, pydantic, pytest, pytest-asyncio, google-adk
-- [ ] Task: Add `var/` to `.gitignore`
+- [x] Task: Add `pyproject.toml` (uv) with fastapi, uvicorn, httpx, pydantic, pytest, pytest-asyncio, google-adk (296ff89)
+- [x] Task: Add `var/` to `.gitignore` (296ff89)
 - [ ] Task: Add systemd units `host/systemd/llama-{wanda,cosmo,apollo,embed}.service`
     - [ ] Take model paths and binary from an EnvironmentFile
 - [ ] Task: Add `host/security/allowlists.json` with a schema test
@@ -27,12 +27,12 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 
 ## Phase 2: Core Gateway
 
-- [ ] Task: Add `tests/mocks/mock_llama_server.py` (OpenAI-compatible, plus `/health`)
-- [ ] Task: Write tests first: `tests/test_state_machine.py` and schema tests
-- [ ] Task: Implement `triad/schemas/adjudication.py`
-- [ ] Task: Implement `triad/engine/state_machine.py`
-- [ ] Task: Implement `triad/events.py` (async bus)
-- [ ] Task: Implement `triad/routers/{orchestrate,telemetry}.py` and `triad/main.py`
+- [x] Task: Add `tests/mocks/mock_llama_server.py` (OpenAI-compatible, plus `/health`) (7fe67a6)
+- [x] Task: Write tests first: `tests/test_state_machine.py` and schema tests (1abef5d)
+- [x] Task: Implement `triad/schemas/adjudication.py` (1abef5d)
+- [x] Task: Implement `triad/engine/state_machine.py` (1abef5d)
+- [x] Task: Implement `triad/events.py` (async bus) (3db4989)
+- [x] Task: Implement `triad/routers/{orchestrate,telemetry}.py` and `triad/main.py` (45aa583)
 - [ ] Task: Port `dispatch_server.py` to FastAPI
     - [ ] Add legacy route parity tests
 - [ ] Task: Switch `triad.py` to call the engine
@@ -48,17 +48,17 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 
 ## Phase 4: Wanda
 
-- [ ] Task: Write `tests/agents/test_wanda.py` first (zh-Hans structure checked via CJK ratio)
+- [x] Task: Write `tests/agents/test_wanda.py` first (zh-Hans structure checked via CJK ratio) (fddc9b1)
 - [ ] Task: Add the prompt file `agents/1-feelings/prompts/wanda_system.prompt`
-- [ ] Task: Implement `triad/agents/wanda/harness.py` and `triad/agents/wanda/translators/zh_hans_pipeline.py`
-- [ ] Task: Emit the Wanda events
+- [~] Task: Implement `triad/agents/wanda/harness.py` and `triad/agents/wanda/translators/zh_hans_pipeline.py` (fddc9b1; stub harness, no prompt file)
+- [x] Task: Emit the Wanda events (fddc9b1)
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 5: Cosmo
 
-- [ ] Task: Write `tests/agents/test_cosmo.py` first, including a no-mutation filesystem-snapshot test
+- [x] Task: Write `tests/agents/test_cosmo.py` first (fddc9b1), including a no-mutation filesystem-snapshot test
 - [ ] Task: Update `agents/2-logic/SOUL.md`
-- [ ] Task: Implement `triad/agents/cosmo/{harness,inspectors/readonly_ast,protocols/negotiation}.py`
+- [~] Task: Implement `triad/agents/cosmo/{harness,inspectors/readonly_ast,protocols/negotiation}.py` (fddc9b1; no negotiation protocol)
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 6: Memory
@@ -80,7 +80,7 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 ## Phase 8: Quarantine and ADK
 
 - [ ] Task: Write `tests/adk/test_skill_compiler.py` first, simulating 3 strikes
-- [ ] Task: Implement `triad/engine/quarantine_manager.py`
+- [~] Task: Implement `triad/engine/quarantine_manager.py` (1abef5d; state-machine quarantine only)
 - [ ] Task: Implement `triad/adk/{token_economizer,compiler}.py`
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
@@ -95,8 +95,8 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 
 ## Phase 10: End-to-End
 
-- [ ] Task: Add `pytest.ini`
-- [ ] Task: Add `tests/e2e/test_{happy_path,escalation,quarantine_e2e}.py`
+- [~] Task: Add `pytest.ini` (296ff89; config lives in pyproject.toml, not pytest.ini)
+- [~] Task: Add `tests/e2e/test_{happy_path,escalation,quarantine_e2e}.py` (45aa583; happy and quarantine done, escalation pending)
 - [ ] Task: Add `ci.sh` chaining all gates
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 

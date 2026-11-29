@@ -80,6 +80,7 @@ A Flutter Material 3 console with:
 ## Non-Functional Requirements
 
 - Python 3.12; `mypy --strict` over `triad/`, root `*.py`, `triad.py`, and `tests/`.
+- Implementation notes: the project env is `.venv-triad` (`UV_PROJECT_ENVIRONMENT`, exported by `check.sh`); the legacy `.venv` (Python 3.11) is left untouched for stack scripts. `check.sh` runs mypy twice because `agents/0-student/workflows/triad.py` is module `triad`, which collides with the `triad/` package.
 - Deterministic behavior: no model-improvised tool mutations.
 - Wanda and Cosmo make no writes, enforced by the allowlist and by tests.
 - Secrets live only in `.env`.
