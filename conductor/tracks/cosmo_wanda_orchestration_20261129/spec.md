@@ -45,7 +45,7 @@ The issue text uses paths that do not match the repository. These resolutions ap
 - Pydantic v2 models `ResonancePayload`, `InspectionPayload`, and `AdjudicationVerdict` (verdict is `Literal["GO", "NO-GO"]`, plus `reasoning` and `strike_count`).
 - A phase state machine covering phases 1 to 5, with a strike counter capped at 3.
 - `DepthViolationError` when agent depth exceeds 1 (header `X-Agent-Depth`, env `CW_AGENT_DEPTH`).
-- Student-to-Teacher fallback.
+- Student-to-Teacher fallback. A student that returns NO-GO or raises ResonanceError/httpx.HTTPError on a role is re-run once on the LM Studio teacher (Cosmo role: Qwen 27B-class, Wanda role: Gemma 31B-class); the teacher stance replaces the student stance, and a teacher NO-GO, error or unreachable endpoint is a NO-GO that costs a strike. Enabled only when `CW_TEACHER_URL`, `CW_TEACHER_COSMO_MODEL` and `CW_TEACHER_WANDA_MODEL` are all set (optional `CW_TEACHER_API_KEY`, `CW_TEACHER_TIMEOUT`); URL and model IDs are env only.
 
 ### Agents
 
@@ -59,13 +59,13 @@ The issue text uses paths that do not match the repository. These resolutions ap
 - `track_quantizer` writes caveman entries to every agent's Lucid store.
 - `query_memory(agent_id, query, limit=5)` and the adjudication ledger.
 
-### Quarantine and skill compilation
+### Quarantine and Skill Compilation
 
 At 3 strikes the system:
 
 1. Quarantines the task.
 2. Raises an SSE and CLI alert.
-3. Runs the ADK micro-turn compiler. Its `TokenEconomizer` stages a candidate after 3 confirmations and prunes contradictions, then writes `SKILL.md`.
+3. Runs the plain-Python skill compiler (no google-adk). Its `TokenEconomizer` stages a candidate after 3 confirmations and prunes contradictions, then writes `SKILL.md`.
 
 ### Console
 
@@ -103,7 +103,7 @@ A Flutter Material 3 console with:
 ## Risks and Open Items for a Human
 
 1. **GGUF paths and VRAM.** Paths are needed for Gemma 4 26B-A4B, Qwen 3.6 35B-A3B, GPT-OSS 20B, and EmbeddingGemma. Three 128k servers likely exceed VRAM. Decide between always-on and hot-swap, and confirm port 8084.
-2. **Teacher endpoints and credentials.** Needed for OpenCode Go, GPT Luna via codex-rescue, and the Gemma 31B and Qwen 3.8 hosts.
+2. **LM Studio teacher.** Needed: the LM Studio base URL (`CW_TEACHER_URL`), the loaded model IDs (`CW_TEACHER_COSMO_MODEL` for a Qwen 27B-class model, `CW_TEACHER_WANDA_MODEL` for a Gemma 31B-class model), context length and GPU offload that fit next to the student servers, a load strategy (both resident or JIT/hot-swap), and the API key if LM Studio auth is on (`CW_TEACHER_API_KEY`). Unverified against a real LM Studio instance.
 3. **free-antigravity-cli.** Source, install, and auth are unknown. The wrapper ships behind an interface with a stub.
 4. **Conductor headless command.** Conductor has no standalone CLI. The bridge shells out to a configurable `CONDUCTOR_CMD`; the headless command needs confirming.
 5. **TokenEconomizer.** No upstream was found, so it is built in-repo. Please confirm.

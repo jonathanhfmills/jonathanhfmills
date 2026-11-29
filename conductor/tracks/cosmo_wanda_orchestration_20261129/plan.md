@@ -18,7 +18,7 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 
 > Note (teacher audit): no phase has a completed checkpoint, so every task done so far is marked [~] (implemented, awaiting phase verification); SHAs kept inline. Audit fixes: 93c47cf, df2f244, 886dc1d (in Cosmo-and-Wanda).
 
-- [~] Task: Add `pyproject.toml` (uv) with fastapi, uvicorn, httpx, pydantic, pytest, pytest-asyncio, google-adk (296ff89)
+- [~] Task: Add `pyproject.toml` (uv) with fastapi, uvicorn, httpx, pydantic, pytest, pytest-asyncio (296ff89; google-adk dropped later)
 - [~] Task: Add `var/` to `.gitignore` (296ff89)
 - [ ] Task: Add systemd units `host/systemd/llama-{wanda,cosmo,apollo,embed}.service`
     - [ ] Take model paths and binary from an EnvironmentFile
@@ -45,7 +45,8 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 - [ ] Task: Write `tests/plugins/test_depth_guard.py` first
 - [ ] Task: Implement `triad/guards/depth_guard.py`
 - [ ] Task: Implement `triad/plugins/{antigravity,codex}_wrapper.py`
-- [ ] Task: Implement `triad/engine/fallback.py` (Student-to-Teacher, VRAM probe hook)
+- [~] Task: Implement `triad/engine/fallback.py` (Student-to-Teacher, VRAM probe hook) (d10e175; escalation only, VRAM probe hook pending)
+- [~] Task: LM Studio teacher client (d10e175; LlamaClient bearer key, teacher_from_env, unverified against real LM Studio)
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 4: Wanda
@@ -79,11 +80,11 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 - [ ] Task: Implement `triad/agents/common/lucid_memory_writer.py`
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
-## Phase 8: Quarantine and ADK
+## Phase 8: Quarantine and Skill Compilation
 
-- [~] Task: Write `tests/adk/test_skill_compiler.py` first, simulating 3 strikes (63f3bd7)
+- [~] Task: Write `tests/learning/test_skill_compiler.py` first, simulating 3 strikes (63f3bd7)
 - [~] Task: Implement `triad/engine/quarantine_manager.py` (9f3daad, dc1aaf8)
-- [~] Task: Implement `triad/adk/{token_economizer,compiler}.py` (63f3bd7)
+- [~] Task: Implement `triad/learning/{token_economizer,compiler}.py` (63f3bd7)
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 9: Console (app/)
