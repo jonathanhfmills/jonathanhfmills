@@ -79,9 +79,9 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 
 ## Phase 8: Quarantine and ADK
 
-- [ ] Task: Write `tests/adk/test_skill_compiler.py` first, simulating 3 strikes
-- [~] Task: Implement `triad/engine/quarantine_manager.py` (1abef5d; state-machine quarantine only)
-- [ ] Task: Implement `triad/adk/{token_economizer,compiler}.py`
+- [x] Task: Write `tests/adk/test_skill_compiler.py` first, simulating 3 strikes (63f3bd7)
+- [x] Task: Implement `triad/engine/quarantine_manager.py` (9f3daad, dc1aaf8)
+- [x] Task: Implement `triad/adk/{token_economizer,compiler}.py` (63f3bd7)
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 9: Console (app/)
@@ -96,7 +96,7 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 ## Phase 10: End-to-End
 
 - [~] Task: Add `pytest.ini` (296ff89; config lives in pyproject.toml, not pytest.ini)
-- [~] Task: Add `tests/e2e/test_{happy_path,escalation,quarantine_e2e}.py` (45aa583; happy and quarantine done, escalation pending)
+- [x] Task: Add `tests/e2e/test_{happy_path,escalation,quarantine_e2e}.py` (fdd4e20, dc1aaf8)
 - [ ] Task: Add `ci.sh` chaining all gates
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
