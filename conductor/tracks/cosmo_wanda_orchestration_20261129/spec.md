@@ -57,7 +57,7 @@ The issue text uses paths that do not match the repository. These resolutions ap
 
 - Conductor is the driver at every scale. The macro track plans the task; each seat turn (1-feelings Wanda, 2-logic Cosmo, 3-action Apollo) is a micro-track at `var/tracks/<task_id>/<n>-<role>/a<attempt>/{spec.md,plan.md,metadata.json}` (gitignored), written only by the orchestrator.
 - ADK (`AdkMicroRunner`, optional `adk` dependency group) is the runner inside a track step and never writes track files. A `MicroRunner` protocol keeps the core free of google imports; `LlamaClient` remains the default runner.
-- Acceptance: metadata moves new, in_progress, pass|fail and records student then teacher tier, stance, reason, macro GO|NO-GO and strike; plan checkboxes are `[~]` while running, `[x]` only after macro adjudication stamps the turn, `[!]` on quarantine; strikes are counted only at macro level; no api key appears in any file; with no store configured nothing is written.
+- Acceptance: metadata moves new, in_progress, pass|fail and records student then teacher tier, stance, reason, macro GO|NO-GO and strike; plan checkboxes are `[~]` while running, `[x]` only after macro adjudication stamps the turn GO; a NO-GO turn stays `[ ]` with status fail, `[!]` on quarantine; strikes are counted only at macro level; no api key appears in any file; with no store configured nothing is written.
 
 ### Conductor bridge and memory
 

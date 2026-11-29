@@ -18,7 +18,7 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 
 > Note (teacher audit): no phase has a completed checkpoint, so every task done so far is marked [~] (implemented, awaiting phase verification); SHAs kept inline. Audit fixes: 93c47cf, df2f244, 886dc1d (in Cosmo-and-Wanda).
 
-- [~] Task: Add `pyproject.toml` (uv) with fastapi, uvicorn, httpx, pydantic, pytest, pytest-asyncio (296ff89; google-adk removed in 31dee2f and litellm in 13052a1, then google-adk reinstated as the optional `adk` group in bb2cab1)
+- [~] Task: Add `pyproject.toml` (uv) with fastapi, uvicorn, httpx, pydantic, pytest, pytest-asyncio (296ff89; google-adk removed in 31dee2f and litellm in 13052a1, google-adk and litellm reinstated as the optional `adk` group in bb2cab1)
 - [~] Task: Add `var/` to `.gitignore` (296ff89)
 - [ ] Task: Add systemd units `host/systemd/llama-{wanda,cosmo,apollo,embed}.service`
     - [ ] Take model paths and binary from an EnvironmentFile
