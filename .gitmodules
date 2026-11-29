@@ -4,3 +4,6 @@
 [submodule "conductor-engine"]
 	path = conductor-engine
 	url = https://github.com/HellFireAE/conductor-engine.git
+[submodule "src/Cosmo-and-Wanda"]
+	path = src/Cosmo-and-Wanda
+	url = https://github.com/HellFireAE/Cosmo-and-Wanda.git
