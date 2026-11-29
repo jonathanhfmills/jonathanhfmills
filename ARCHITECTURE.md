@@ -34,6 +34,17 @@ orchestrator (main)
 | Path | Remote | Branch |
 |------|--------|--------|
 | `src/workspace/` | github.com:HellFireAE/HellFireAE.git | `retire-tasks-md` |
+| `conductor-engine/` | https://github.com/HellFireAE/conductor-engine.git | pinned SHA (no `branch =`) |
+| `src/Cosmo-and-Wanda/` | https://github.com/HellFireAE/Cosmo-and-Wanda.git | `main` |
+
+## Quality gates
+
+Run from the owning repo root. All pass before commit.
+
+- `src/Cosmo-and-Wanda`: `./check.sh` (mypy --strict); `uv run pytest` (when a suite exists); `cd app && flutter analyze && flutter test`
+- Shell: `shellcheck scripts/*.sh`
+- systemd: `systemd-analyze verify config/systemd/*.service`
+- Packs: `conductor/code_styleguides/{python,flutter,shell,systemd}.md`
 
 ## Commit flow
 
