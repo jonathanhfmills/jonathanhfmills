@@ -15,6 +15,8 @@ A personal orchestrator repository that manages project submodules, tracks daily
 | Directory | Purpose |
 |-----------|---------|
 | `docs/` | Planning records: ADRs (orchestrator-level) and daily work logs (see `docs/AGENTS.md`) |
+| `conductor/` | Orchestrator planning folder: real, tracked `tracks/`, `tracks.md`, `archive/`, plus symlinks into the engine made by `./scripts/link-conductor.sh` |
+| `conductor-engine/` | Pinned, shared engine submodule (HellFireAE/conductor-engine); update the pin by deliberate commit, never blind `git submodule update --remote` |
 | `src/` | Git submodules — one per mounted project (see `src/AGENTS.md`) |
 
 ## For AI Agents
