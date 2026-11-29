@@ -16,8 +16,10 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 
 ## Phase 1: Scaffold
 
-- [x] Task: Add `pyproject.toml` (uv) with fastapi, uvicorn, httpx, pydantic, pytest, pytest-asyncio, google-adk (296ff89)
-- [x] Task: Add `var/` to `.gitignore` (296ff89)
+> Note (teacher audit): no phase has a completed checkpoint, so every task done so far is marked [~] (implemented, awaiting phase verification); SHAs kept inline. Audit fixes: 93c47cf, df2f244, 886dc1d (in Cosmo-and-Wanda).
+
+- [~] Task: Add `pyproject.toml` (uv) with fastapi, uvicorn, httpx, pydantic, pytest, pytest-asyncio, google-adk (296ff89)
+- [~] Task: Add `var/` to `.gitignore` (296ff89)
 - [ ] Task: Add systemd units `host/systemd/llama-{wanda,cosmo,apollo,embed}.service`
     - [ ] Take model paths and binary from an EnvironmentFile
 - [ ] Task: Add `host/security/allowlists.json` with a schema test
@@ -27,12 +29,12 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 
 ## Phase 2: Core Gateway
 
-- [x] Task: Add `tests/mocks/mock_llama_server.py` (OpenAI-compatible, plus `/health`) (7fe67a6)
-- [x] Task: Write tests first: `tests/test_state_machine.py` and schema tests (1abef5d)
-- [x] Task: Implement `triad/schemas/adjudication.py` (1abef5d)
-- [x] Task: Implement `triad/engine/state_machine.py` (1abef5d)
-- [x] Task: Implement `triad/events.py` (async bus) (3db4989)
-- [x] Task: Implement `triad/routers/{orchestrate,telemetry}.py` and `triad/main.py` (45aa583)
+- [~] Task: Add `tests/mocks/mock_llama_server.py` (OpenAI-compatible, plus `/health`) (7fe67a6)
+- [~] Task: Write tests first: `tests/test_state_machine.py` and schema tests (1abef5d)
+- [~] Task: Implement `triad/schemas/adjudication.py` (1abef5d)
+- [~] Task: Implement `triad/engine/state_machine.py` (1abef5d)
+- [~] Task: Implement `triad/events.py` (async bus) (3db4989)
+- [~] Task: Implement `triad/routers/{orchestrate,telemetry}.py` and `triad/main.py` (45aa583; routers/app factory built, stub Apollo only; quarantine wired into deps by df2f244, Wanda stance by 93c47cf; `/orchestrate` not yet legacy-parity)
 - [ ] Task: Port `dispatch_server.py` to FastAPI
     - [ ] Add legacy route parity tests
 - [ ] Task: Switch `triad.py` to call the engine
@@ -48,15 +50,15 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 
 ## Phase 4: Wanda
 
-- [x] Task: Write `tests/agents/test_wanda.py` first (zh-Hans structure checked via CJK ratio) (fddc9b1)
+- [~] Task: Write `tests/agents/test_wanda.py` first (zh-Hans structure checked via CJK ratio) (fddc9b1)
 - [ ] Task: Add the prompt file `agents/1-feelings/prompts/wanda_system.prompt`
 - [~] Task: Implement `triad/agents/wanda/harness.py` and `triad/agents/wanda/translators/zh_hans_pipeline.py` (fddc9b1; stub harness, no prompt file)
-- [x] Task: Emit the Wanda events (fddc9b1)
+- [~] Task: Emit the Wanda events (fddc9b1)
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 5: Cosmo
 
-- [x] Task: Write `tests/agents/test_cosmo.py` first (fddc9b1), including a no-mutation filesystem-snapshot test
+- [~] Task: Write `tests/agents/test_cosmo.py` first (fddc9b1), including a no-mutation filesystem-snapshot test
 - [ ] Task: Update `agents/2-logic/SOUL.md`
 - [~] Task: Implement `triad/agents/cosmo/{harness,inspectors/readonly_ast,protocols/negotiation}.py` (fddc9b1; no negotiation protocol)
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
@@ -79,9 +81,9 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 
 ## Phase 8: Quarantine and ADK
 
-- [x] Task: Write `tests/adk/test_skill_compiler.py` first, simulating 3 strikes (63f3bd7)
-- [x] Task: Implement `triad/engine/quarantine_manager.py` (9f3daad, dc1aaf8)
-- [x] Task: Implement `triad/adk/{token_economizer,compiler}.py` (63f3bd7)
+- [~] Task: Write `tests/adk/test_skill_compiler.py` first, simulating 3 strikes (63f3bd7)
+- [~] Task: Implement `triad/engine/quarantine_manager.py` (9f3daad, dc1aaf8)
+- [~] Task: Implement `triad/adk/{token_economizer,compiler}.py` (63f3bd7)
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 9: Console (app/)
@@ -96,7 +98,7 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 ## Phase 10: End-to-End
 
 - [~] Task: Add `pytest.ini` (296ff89; config lives in pyproject.toml, not pytest.ini)
-- [x] Task: Add `tests/e2e/test_{happy_path,escalation,quarantine_e2e}.py` (fdd4e20, dc1aaf8)
+- [~] Task: Add `tests/e2e/test_{happy_path,escalation,quarantine_e2e}.py` (45aa583, fdd4e20, dc1aaf8)
 - [ ] Task: Add `ci.sh` chaining all gates
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
