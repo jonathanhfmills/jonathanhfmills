@@ -34,7 +34,7 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 - [~] Task: Implement `triad/schemas/adjudication.py` (1abef5d)
 - [~] Task: Implement `triad/engine/state_machine.py` (1abef5d)
 - [~] Task: Implement `triad/events.py` (async bus) (3db4989)
-- [~] Task: Implement `triad/routers/{orchestrate,telemetry}.py` and `triad/main.py` (45aa583; routers/app factory built, stub Apollo only; quarantine wired into deps by df2f244, Wanda stance by 93c47cf; `/orchestrate` not yet legacy-parity)
+- [~] Task: Implement `triad/routers/{orchestrate,telemetry}.py` and `triad/main.py` (45aa583; POST /orchestrate returns 202 + task_id, runs run_task in background, exceptions close the stream as EVENT_TASK_QUARANTINED; telemetry SSE; deps_from_env: StubExecutor, QuarantineManager (df2f244), SkillCompiler only if CW_SKILLS_DIR; no dispatch_server parity yet)
 - [ ] Task: Port `dispatch_server.py` to FastAPI
     - [ ] Add legacy route parity tests
 - [ ] Task: Switch `triad.py` to call the engine
@@ -52,7 +52,7 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 
 - [~] Task: Write `tests/agents/test_wanda.py` first (zh-Hans structure checked via CJK ratio) (fddc9b1)
 - [ ] Task: Add the prompt file `agents/1-feelings/prompts/wanda_system.prompt`
-- [~] Task: Implement `triad/agents/wanda/harness.py` and `triad/agents/wanda/translators/zh_hans_pipeline.py` (fddc9b1; stub harness, no prompt file)
+- [~] Task: Implement `triad/agents/wanda/harness.py` and `triad/agents/wanda/translators/zh_hans_pipeline.py` (fddc9b1; stub harness, no prompt file; Wanda NO-GO reason carried by 9ed4806)
 - [~] Task: Emit the Wanda events (fddc9b1)
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
