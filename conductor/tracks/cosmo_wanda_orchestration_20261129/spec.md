@@ -53,6 +53,12 @@ The issue text uses paths that do not match the repository. These resolutions ap
 - **Cosmo:** a read-only AST inspector and a negotiation protocol that produces spec and plan drafts and a verdict.
 - **Plugins:** `antigravity_wrapper` and `codex_wrapper` (the latter reuses `worker/codex`).
 
+### Conductor drives every scale
+
+- Conductor is the driver at every scale. The macro track plans the task; each seat turn (1-feelings Wanda, 2-logic Cosmo, 3-action Apollo) is a micro-track at `var/tracks/<task_id>/<n>-<role>/a<attempt>/{spec.md,plan.md,metadata.json}` (gitignored), written only by the orchestrator.
+- ADK (`AdkMicroRunner`, optional `adk` dependency group) is the runner inside a track step and never writes track files. A `MicroRunner` protocol keeps the core free of google imports; `LlamaClient` remains the default runner.
+- Acceptance: metadata moves new, in_progress, pass|fail and records student then teacher tier, stance, reason, macro GO|NO-GO and strike; plan checkboxes are `[~]` while running, `[x]` only after macro adjudication stamps the turn, `[!]` on quarantine; strikes are counted only at macro level; no api key appears in any file; with no store configured nothing is written.
+
 ### Conductor bridge and memory
 
 - `conductor_bridge`: the `newTrack` step is a joint effort of Wanda and Cosmo. `implement` and `review` are Apollo-only and run inside its workspace.
@@ -65,7 +71,7 @@ At 3 strikes the system:
 
 1. Quarantines the task.
 2. Raises an SSE and CLI alert.
-3. Runs the plain-Python skill compiler (no google-adk). Its `TokenEconomizer` stages a candidate after 3 confirmations and prunes contradictions, then writes `SKILL.md`.
+3. Runs the plain-Python skill compiler (plain Python in `triad/learning`, not ADK). Its `TokenEconomizer` stages a candidate after 3 confirmations and prunes contradictions, then writes `SKILL.md`.
 
 ### Console
 

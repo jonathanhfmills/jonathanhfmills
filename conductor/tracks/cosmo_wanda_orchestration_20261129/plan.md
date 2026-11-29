@@ -18,7 +18,7 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 
 > Note (teacher audit): no phase has a completed checkpoint, so every task done so far is marked [~] (implemented, awaiting phase verification); SHAs kept inline. Audit fixes: 93c47cf, df2f244, 886dc1d (in Cosmo-and-Wanda).
 
-- [~] Task: Add `pyproject.toml` (uv) with fastapi, uvicorn, httpx, pydantic, pytest, pytest-asyncio (296ff89; google-adk removed in 31dee2f; litellm removed in 13052a1)
+- [~] Task: Add `pyproject.toml` (uv) with fastapi, uvicorn, httpx, pydantic, pytest, pytest-asyncio (296ff89; google-adk removed in 31dee2f and litellm in 13052a1, then google-adk reinstated as the optional `adk` group in bb2cab1)
 - [~] Task: Add `var/` to `.gitignore` (296ff89)
 - [ ] Task: Add systemd units `host/systemd/llama-{wanda,cosmo,apollo,embed}.service`
     - [ ] Take model paths and binary from an EnvironmentFile
@@ -47,6 +47,8 @@ All code work happens in `src/Cosmo-and-Wanda`. Commit innermost-first there, th
 - [ ] Task: Implement `triad/plugins/{antigravity,codex}_wrapper.py`
 - [~] Task: Implement `triad/engine/fallback.py` (Student-to-Teacher, VRAM probe hook) (d10e175; escalation only, VRAM probe hook pending)
 - [~] Task: LM Studio teacher client (d10e175; LlamaClient bearer key, teacher_from_env, unverified against real LM Studio; CW_TEACHER_TIMEOUT parsing hardened, API key never in events, 4917496)
+- [~] Task: MicroRunner protocol + micro-track store (fc29d14, c9818b2, ffd2201; orchestrator writes a track per seat turn under var/tracks when Deps.tracks is set)
+- [~] Task: ADK micro-runner (adk group) (bb2cab1, 5248e6c, e24aefe; AdkMicroRunner not yet the default, unverified against live llama.cpp and LM Studio)
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 4: Wanda
