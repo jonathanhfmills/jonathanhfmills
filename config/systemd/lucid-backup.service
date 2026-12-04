@@ -1,0 +1,6 @@
+[Unit]
+Description=Snapshot Lucid memory DBs into workspace/config/lucid
+
+[Service]
+Type=oneshot
+ExecStart=%h/workspace/scripts/backup-lucid.sh

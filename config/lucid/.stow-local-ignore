@@ -1,0 +1,2 @@
+# Snapshots are backups, not dotfiles: never link them into the target.
+\.db$
