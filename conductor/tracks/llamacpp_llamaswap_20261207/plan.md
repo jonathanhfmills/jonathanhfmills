@@ -15,8 +15,8 @@
 
 ## Phase 2: Decide and document
 
-- [ ] Task: Write ADR 0009 (router choice, node roles, laptop as future node) and amend ADR 0007 for the `lms` account
-- [ ] Task: Update `docs/adr/index` and `docs/adr/AGENTS.md`
+- [x] Task: Write ADR 0009 (router choice, node roles, laptop as future node) and amend ADR 0007 for the `lms` account
+- [x] Task: Update `docs/adr/index` and `docs/adr/AGENTS.md`
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 3: Implement Strix Halo

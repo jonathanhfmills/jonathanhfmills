@@ -14,6 +14,9 @@ Architectural Decision Records for the orchestrator. Each file documents a singl
 | `0004-hitl-task-classification.md` | Three-tier HITL classification (`[HOOTL]`, `[HITLFE]`, `[HIC]`) governing when agents proceed vs. pause for human input |
 | `0005-submodule-branch-strategy.md` | Sub-submodule branch strategy: feature branch with PR into `main`; no direct pushes to main |
 | `0006-local-dev-environment.md` | Local development stack setup and constraints |
+| `0007-gateway-service-accounts.md` | Dedicated `wanda`/`cosmo`/`lms` service accounts on the wanda host; amended by 0009 for the inference runtime |
+| `0008-retire-tasks-md.md` | Planned work lives in the issue tracker, not a local backlog file |
+| `0009-llamacpp-llamaswap-litellm-router.md` | llama.cpp + llama-swap per node, LiteLLM on wanda for priority and failover across nodes |
 
 ## For AI Agents
 

@@ -8,7 +8,7 @@ Source issue: pending. `gh issue create` was refused (the active `GITHUB_TOKEN` 
 
 - 2026-12-07: type is infra; the user confirmed it.
 - 2026-12-07: Strix Halo is the only guaranteed-up node, so the router lives there and every model must be servable from it alone. The Windows 9070 XT PC is opportunistic (games, sleep); the company RTX 4000 Ada laptop is a future node, documented and not deployed.
-- 2026-12-07: router choice (llama-swap peers versus LiteLLM in front) is not decided up front. Phase 1 is a spike that tests both and records the result in a new ADR.
+- 2026-12-07: router choice settled by the Phase 1 spike: LiteLLM on wanda in front for priority and failover, llama-swap on wanda as the local backend, the Windows `llama-server` direct. llama-swap peers do not fail over. See ADR 0009.
 - 2026-12-07: `lms-server.service` stays installed but disabled until llama-swap is verified, so rollback is re-enabling the unit. Removal is a follow-up.
 - 2026-12-07: the user delegated remaining calls to the charter; units, configs and `make` targets follow ADR 0007 (root `config/` and `Makefile`).
 - 2026-12-07: all model names, memory, cold-load and latency figures from the pasted advice are unverified; each is a measurement task, not an assumption.
