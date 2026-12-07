@@ -33,7 +33,7 @@ orchestrator (main)
 
 | Path | Remote | Branch |
 |------|--------|--------|
-| `src/workspace/` | github.com:HellFireAE/HellFireAE.git | `retire-tasks-md` |
+| `src/HellFireAE/` | github.com:HellFireAE/HellFireAE.git | `retire-tasks-md` |
 | `conductor-engine/` | https://github.com/HellFireAE/conductor-engine.git | pinned SHA (no `branch =`) |
 | `src/Cosmo-and-Wanda/` | https://github.com/HellFireAE/Cosmo-and-Wanda.git | `main` |
 

@@ -44,4 +44,4 @@ A personal orchestrator repository that manages project submodules, tracks daily
 
 ## Root-level Makefile
 
-`Makefile` + `config/systemd/` at this root provision the gateway/GPU-inference accounts and services described in `docs/adr/0007-gateway-service-accounts.md` — `make help` for the full target list. This is orchestrator-root-scoped (spans the whole tree, touches system accounts), distinct from `src/workspace/Makefile`, which stays scoped to the Hermes Operator's own dev tooling.
+`Makefile` + `config/systemd/` at this root provision the gateway/GPU-inference accounts and services described in `docs/adr/0007-gateway-service-accounts.md` — `make help` for the full target list. This is orchestrator-root-scoped (spans the whole tree, touches system accounts), distinct from `src/HellFireAE/Makefile`, which stays scoped to the Hermes Operator's own dev tooling.

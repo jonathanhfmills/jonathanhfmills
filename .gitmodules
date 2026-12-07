@@ -1,5 +1,5 @@
-[submodule "src/workspace"]
-	path = src/workspace
+[submodule "src/HellFireAE"]
+	path = src/HellFireAE
 	url = git@github.com:HellFireAE/HellFireAE.git
 [submodule "conductor-engine"]
 	path = conductor-engine

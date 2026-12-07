@@ -3,6 +3,8 @@
 ## Status
 Accepted
 
+> Path note: the `src/workspace` submodule mount was renamed to `src/HellFireAE`. Read `src/workspace` below as `src/HellFireAE`.
+
 ## Context
 An openclaw gateway already runs on wanda-box (the 13600K, 32GB DDR4, AMD 9070 XT machine) under a pre-existing unprivileged system account whose login is literally `user` (home `/home/openclaw`, GECOS `openclaw`) — a naming mismatch left over from earlier setup. It listens on port 18789, is exposed remotely via Tailscale serve (`svc:openclaw`), and its configured agent workspace is `~/.openclaw/workspace` — a stale duplicate clone of the Hermes Operator, independent from the canonical copy mounted at `src/workspace` in this repo.
 

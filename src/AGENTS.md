@@ -8,7 +8,7 @@ Container for all project submodules. Each subdirectory is a separate git reposi
 ## Subdirectories
 | Directory | Purpose |
 |-----------|---------|
-| `workspace/` | Hermes Operator — hermes' agent workspace (see root `CONTEXT.md` for the userspace/workspace machine split) |
+| `HellFireAE/` | Hermes Operator — hermes' agent workspace (see root `CONTEXT.md` for the userspace/workspace machine split) |
 
 ## For AI Agents
 

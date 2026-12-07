@@ -1,5 +1,5 @@
 [Unit]
-Description=Hermes Gateway (cosmo, scoped to /home/jon/userspace/src/workspace)
+Description=Hermes Gateway (cosmo, scoped to /home/jon/userspace/src/HellFireAE)
 After=network-online.target
 Wants=network-online.target
 StartLimitBurst=5
@@ -28,7 +28,7 @@ PrivateTmp=true
 RemoveIPC=true
 RestrictNamespaces=yes
 ProtectHome=tmpfs
-BindPaths=%h/.openclaw /home/jon/userspace/src/workspace %h/.claude %h/.codex %h/.gemini %h/.qwen
+BindPaths=%h/.openclaw /home/jon/userspace/src/HellFireAE %h/.claude %h/.codex %h/.gemini %h/.qwen
 BindReadOnlyPaths=%h/.npm-global
 InaccessiblePaths=/root /home/wanda /home/lms
 ProtectProc=invisible

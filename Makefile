@@ -4,14 +4,14 @@
 
 SHELL := /bin/bash
 USERSPACE_ROOT := $(CURDIR)
-HERMES_ROOT := $(USERSPACE_ROOT)/src/workspace
+HERMES_ROOT := $(USERSPACE_ROOT)/src/HellFireAE
 
 help:
 	@echo "Usage: make <target>"
 	@echo ""
 	@echo "userspace-root dotfiles: account/GPU/gateway provisioning that spans the"
 	@echo "whole orchestrator tree. Workspace-level (Hermes Operator) dev tooling"
-	@echo "lives in src/workspace/Makefile instead -- see docs/adr/0007."
+	@echo "lives in src/HellFireAE/Makefile instead -- see docs/adr/0007."
 	@echo ""
 	@echo "Gateways (run on wanda-box: 13600K, 32GB DDR4, AMD 9070 XT)"
 	@echo "  gateway-accounts  Create/rename wanda, cosmo, lms no-sudo system accounts"
@@ -70,7 +70,7 @@ gateway-acls:
 
 # -- wanda's openclaw-scoped gateway ---------------------------------------------
 openclaw-gateway:
-	@command -v jq >/dev/null || { echo "jq not found -- install it first (it's in src/workspace/Makefile's apt target, or: sudo pacman -S jq / sudo apt-get install jq)"; exit 1; }
+	@command -v jq >/dev/null || { echo "jq not found -- install it first (it's in src/HellFireAE/Makefile's apt target, or: sudo pacman -S jq / sudo apt-get install jq)"; exit 1; }
 	sudo -u wanda mkdir -p /home/wanda/.config/systemd/user
 	sudo cp "$(CURDIR)/config/systemd/openclaw-gateway.service" /home/wanda/.config/systemd/user/openclaw-gateway.service
 	sudo chown wanda:wanda /home/wanda/.config/systemd/user/openclaw-gateway.service
@@ -87,7 +87,7 @@ openclaw-gateway:
 
 # -- cosmo's hermes-scoped gateway ------------------------------------------------
 hermes-gateway:
-	@command -v jq >/dev/null || { echo "jq not found -- install it first (it's in src/workspace/Makefile's apt target, or: sudo pacman -S jq / sudo apt-get install jq)"; exit 1; }
+	@command -v jq >/dev/null || { echo "jq not found -- install it first (it's in src/HellFireAE/Makefile's apt target, or: sudo pacman -S jq / sudo apt-get install jq)"; exit 1; }
 	sudo -u cosmo mkdir -p /home/cosmo/.config/systemd/user /home/cosmo/.openclaw
 	sudo cp "$(CURDIR)/config/systemd/hermes-gateway.service" /home/cosmo/.config/systemd/user/hermes-gateway.service
 	sudo chown cosmo:cosmo /home/cosmo/.config/systemd/user/hermes-gateway.service
