@@ -1,9 +1,18 @@
-# Router/engine: reduce phase-buffer stalls (Teacher verdict not registered, Plan/Explore agent types missing)
+# Spec: Router/engine phase-buffer stalls (conductor-engine#27)
 
-Issue: [HellFireAE/conductor-engine#27](https://github.com/HellFireAE/conductor-engine/issues/27)
+Source of truth: the GitHub issue HellFireAE/conductor-engine#27 (private repo). Its body and comments hold the acceptance criteria and charter. This file is a pointer so the public orchestrator repo does not copy private text.
 
-> Stub scaffolded by track-sync. Run /conductor:conductor-new-track to write the real spec.
+## Goal
+A Student/Teacher run never stalls on router state, and no manual phase juggling is needed.
 
-## Issue body
+## Scope
+1. Teacher PASS/FAIL verdicts always update router state.
+2. The plan phase has a fallback when the Plan agent type is absent, or a documented trivial-task path.
+3. Router state is kept per track label rather than one state per session (issue acceptance 5).
+4. Existing router and agent-gate test thresholds are not weakened.
 
-_see the issue link; not copied from a private or unknown-visibility repo_
+## Out of scope
+Pushing engine commits (teacher only), settings.json changes (human-in-command), and cutover to production routing (needs explicit human approval).
+
+## Done when
+All plan phases are checked, the Teacher grades each phase PASS, and the issue's own "Done when" holds.
