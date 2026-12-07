@@ -23,7 +23,7 @@ A personal orchestrator repository that manages project submodules, tracks daily
 
 ### Working In This Directory
 - This is the **orchestrator** repo. Never add project source code here directly; all code lives inside submodules under `src/`.
-- All commits follow `tag: Description` format (Conventional Commits style, no scope, no footer). Valid tags: `feat`, `fix`, `bug`, `chore`, `docs`, `style`, `refactor`, `perf`, `test`, `infra`.
+- All commits follow `tag: Description` format (Conventional Commits style, no scope). Valid tags: `feat`, `fix`, `bug`, `chore`, `docs`, `style`, `refactor`, `perf`, `test`, `infra`.
 - The orchestrator operates on a single `main` branch with no feature branches. Submodules provide the isolation that would otherwise require branching.
 - When updating a submodule pointer, commit the `.gitmodules` change and submodule pointer update atomically with a meaningful message.
 
