@@ -4,8 +4,8 @@
 
 - [x] Task: Write failing acceptance checks as a script (`scripts/check-inference.sh`): endpoint answers, per-model request, failover timeout
     - [x] Define expected models and timeout as flags, no hardcoded hosts
-- [ ] Task: Build or install llama.cpp (ROCm and Vulkan) and llama-swap on Strix Halo
-    - [ ] Record versions and build flags
+- [x] Task: Build or install llama.cpp (ROCm and Vulkan) and llama-swap on Strix Halo
+    - [x] Record versions and build flags (spike-results.md)
 - [ ] Task: Test Gemma4-12b with MTP on each backend; record result or blocker
 - [ ] Task: Spike router: llama-swap peers versus LiteLLM (`enable_pre_call_checks`, timeouts, retries, cooldown)
     - [ ] Record which gives failover when the remote node is down
