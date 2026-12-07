@@ -5,8 +5,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/stop-status.sh",
-            "timeout": 40
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/scripts/track-sync.py hook",
+            "timeout": 90
           }
         ]
       }

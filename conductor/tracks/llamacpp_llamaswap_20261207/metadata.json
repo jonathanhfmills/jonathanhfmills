@@ -1,1 +1,10 @@
-{"track_id":"llamacpp_llamaswap_20261207","type":"infra","status":"new","created_at":"2026-12-07T00:00:00Z","updated_at":"2026-12-07T00:00:00Z","issue":"pending (jonathanhfmills/jonathanhfmills; related #5)","repo":"orchestrator"}
+{
+  "track_id": "llamacpp_llamaswap_20261207",
+  "type": "infra",
+  "status": "in_progress",
+  "created_at": "2026-12-07T00:00:00Z",
+  "updated_at": "2026-12-07T23:09:24Z",
+  "issue": "jonathanhfmills/jonathanhfmills#6",
+  "repo": "orchestrator",
+  "issue_state": "open"
+}

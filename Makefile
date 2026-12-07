@@ -1,4 +1,4 @@
-.PHONY: help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways llama-install llama-models llama-swap-config llama-swap router-account litellm-install llama-enable llama-check
+.PHONY: help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways llama-install llama-models llama-swap-config llama-swap router-account litellm-install llama-enable llama-check track-sync track-sync-check
 
 .DEFAULT_GOAL := gateways
 
@@ -289,3 +289,10 @@ desktop-stt:
 	systemctl --user daemon-reload
 	@echo "Unit installed but not enabled until ExecStart is verified. Then: systemctl --user enable --now desktop-stt.service"
 	@echo "wanda-box's openclaw.json media.models: replace the 'parakeet' entry with this endpoint over tailnet (desktop.mist-cat.ts.net:8001)."
+
+# --- issue <-> track state (ADR 0010) ---
+track-sync-check:
+	python3 scripts/track-sync.py
+
+track-sync:
+	python3 scripts/track-sync.py --apply

@@ -1,0 +1,9 @@
+# Remove engine read/write limits on Student
+
+Issue: [HellFireAE/conductor-engine#16](https://github.com/HellFireAE/conductor-engine/issues/16)
+
+> Stub scaffolded by track-sync. Run /conductor:conductor-new-track to write the real spec.
+
+## Issue body
+
+_see the issue link; not copied from a private or unknown-visibility repo_

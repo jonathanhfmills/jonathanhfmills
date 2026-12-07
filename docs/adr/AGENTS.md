@@ -17,6 +17,7 @@ Architectural Decision Records for the orchestrator. Each file documents a singl
 | `0007-gateway-service-accounts.md` | Dedicated `wanda`/`cosmo`/`lms` service accounts on the wanda host; amended by 0009 for the inference runtime |
 | `0008-retire-tasks-md.md` | Planned work lives in the issue tracker, not a local backlog file |
 | `0009-llamacpp-llamaswap-litellm-router.md` | llama.cpp + llama-swap per node, LiteLLM on wanda for priority and failover across nodes |
+| `0010-github-issues-and-conductor-tracks-stay-in-step.md` | Every open issue has a track; close archives, reopen unarchives; Stop hook shows the status markdown |
 
 ## For AI Agents
 

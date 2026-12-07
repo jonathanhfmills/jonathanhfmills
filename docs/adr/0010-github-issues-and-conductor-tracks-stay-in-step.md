@@ -1,0 +1,32 @@
+# GitHub issues and conductor tracks stay in step
+
+## Status
+Accepted
+
+## Context
+Work was tracked in two places that drifted: GitHub issues and conductor tracks. Sessions ended with a goal marked done while issues stayed open, and closed issues left live tracks behind. The owner wants permanence across AI sessions: the issue state and the track state must always agree, and every stop must show what is still open.
+
+## Decision
+Every open GitHub issue in a repo mounted under `src/*` (recursively), in the HellFireAE org, or in the orchestrator's own repo has at least one conductor track. A track binds to exactly one issue through `"issue": "Owner/Repo#N"` in its `metadata.json`; one issue may have several tracks.
+
+`scripts/track-sync.py` keeps them in step. GitHub is the source of truth and the script never writes to GitHub:
+- Issue closed: its tracks move from `conductor/tracks/` to `conductor/archive/`.
+- Issue reopened: its tracks move back.
+- Open issue with no track: a stub track is scaffolded (metadata, spec, plan with one task to run conductor-new-track).
+- It regenerates `conductor/tracks.md`, `conductor/STATUS.md` (next up, repos, issue table with type, priority, track and progress, PRs needing review) and one `conductor/reviews/<repo>-pr-<N>.md` per open PR, with its linked issues and tracks.
+
+A Stop hook (`track-sync.py hook`, registered in `.claude/settings.json`) runs the sync and blocks the stop with the STATUS markdown while any issue or PR is open. `stop_hook_active` allows the stop, and a cap of 3 blocks per session stops the hook holding a session forever. A failing `gh` call allows the stop.
+
+Priority and type come from labels (`priority: x`, `bug`, `enhancement`, `documentation`) because the token has no `read:project` scope. Reading Projects v2 fields needs `gh auth refresh -s read:project`.
+
+## Considered Options
+- **Track state only in conductor** — rejected: issues are what other people and repos see, so they stay authoritative.
+- **Non-blocking stop hook that only prints** — rejected: the table must reach the model as its to-do list, and a printed message does not.
+- **Writing to GitHub (close issues, post comments) from the hook** — rejected: closing and merging stay human-gated.
+
+## Consequences
+- Closed work is archived automatically; archived tracks stay in git history and in `conductor/archive/`.
+- Stub tracks appear for every open issue and keep the hook blocking until someone writes a real spec and plan, so forward movement is built in.
+- The hook rewrites tracked files on every stop. Nothing is committed automatically.
+- Issues in repos outside the HellFireAE and jonathanhfmills owners are never listed.
+- Repos with issues disabled (lucid-memory) are skipped silently.
