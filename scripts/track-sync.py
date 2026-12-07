@@ -142,6 +142,11 @@ def label_fields(issue):
     return typ, prio, [n for n in names if not n.lower().startswith("priority:")]
 
 
+def triaged(issue, ts):
+    """The owner triages first: an open issue counts once it has a priority label or a real (non-stub) track."""
+    return label_fields(issue)[1] != "unset" or any(not t["meta"].get("stub") for t in ts)
+
+
 def phase(t):
     if t["archived"]:
         return "archived"
@@ -215,7 +220,9 @@ def sync(issues, apply):
                     acts.append(f"unarchive {t['id']} (reopened {key[0]}#{key[1]})")
                     if apply:
                         move(t["dir"], TRACKS / t["id"]); t["dir"] = TRACKS / t["id"]; t["archived"] = False
-            if not ts:
+            if not ts and not triaged(issue, ts):
+                acts.append(f"awaiting triage, no track yet: {key[0]}#{key[1]}")
+            elif not ts:
                 acts.append(f"scaffold stub track for open {key[0]}#{key[1]}")
                 if apply:
                     t = scaffold(issue); tracks.append(t); by_issue[key] = [t]
@@ -282,8 +289,10 @@ def status_markdown(issues, prs, tracks):
     for t in tracks:
         if t["issue"]:
             by_issue.setdefault(t["issue"], []).append(t)
-    opens = sorted((i for i in issues.values() if i["state"] == "OPEN"),
-                   key=lambda i: (PRIO.get(label_fields(i)[1], 3), i["repo"], i["number"]))
+    all_open = sorted((i for i in issues.values() if i["state"] == "OPEN"),
+                      key=lambda i: (PRIO.get(label_fields(i)[1], 3), i["repo"], i["number"]))
+    opens = [i for i in all_open if triaged(i, by_issue.get((i["repo"], i["number"]), []))]
+    untri = [i for i in all_open if i not in opens]
     md = [GEN, f"# Status\n\n_{now}. GitHub issues in every repo mounted under src/* (and the orchestrator itself) are the source of truth; each has a track._\n", "## Next up\n"]
     steps = [f"Review PR [{p['repo']}#{p['number']}]({p['url']}): {p['title']}" for p in prs.values() if not p["isDraft"]]
     for i in opens:
@@ -298,7 +307,7 @@ def status_markdown(issues, prs, tracks):
         ni = sum(1 for i in opens if i["repo"] == r)
         npr = sum(1 for p in prs.values() if p["repo"] == r)
         md.append(f"| {r} | {', '.join(f'`{m}`' for m in sorted(set(MOUNTS[r]))) or 'org repo, not mounted yet'} | {ni} | {npr} |")
-    md += ["", "## Open issues\n", "| Repo | # | Title | Status | Type | Priority | Track | Progress |", "|---|---|---|---|---|---|---|---|"]
+    md += ["", "## Triaged open issues\n", "| Repo | # | Title | Status | Type | Priority | Track | Progress |", "|---|---|---|---|---|---|---|---|"]
     for i in opens:
         typ, prio, _ = label_fields(i)
         ts = by_issue.get((i["repo"], i["number"]), [])
@@ -306,6 +315,13 @@ def status_markdown(issues, prs, tracks):
         prog = ", ".join(f"{t['done']}/{t['done'] + t['open']}" for t in ts) or "-"
         st = "open, " + (phase(ts[0]).replace("_", " ") if ts else "no track")
         md.append(f"| {i['repo'].split('/')[1]} | [#{i['number']}]({i['url']}) | {i['title']} | {st} | {typ} | {prio} | {tr} | {prog} |")
+    md += ["", f"## Awaiting your triage ({len(untri)})\n",
+           "Add a `priority: high|medium|low` label (and a type label) to an issue to triage it. A track is created once it is triaged.\n"]
+    if untri:
+        md += ["| Repo | # | Title | Labels |", "|---|---|---|---|"]
+        md += [f"| {i['repo'].split('/')[1]} | [#{i['number']}]({i['url']}) | {i['title']} | {', '.join(label_fields(i)[2]) or '-'} |" for i in untri]
+    else:
+        md.append("_none_")
     md += ["", "## Pull requests needing review\n"]
     if prs:
         md += ["| Repo | PR | Title | State | Checks | Linked issues |", "|---|---|---|---|---|---|"]
@@ -359,7 +375,11 @@ def hook():
     except Exception as e:  # a broken hook must never trap the session
         print(f"track-sync hook: {e}", file=sys.stderr)
         return 0
-    if not any(i["state"] == "OPEN" for i in issues.values()) and not prs:
+    by_i = {}
+    for t in tracks:
+        if t["issue"]:
+            by_i.setdefault(t["issue"], []).append(t)
+    if not any(i["state"] == "OPEN" and triaged(i, by_i.get((i["repo"], i["number"]), [])) for i in issues.values()) and not prs:
         return 0
     counter = Path(tempfile.gettempdir()) / f"track-sync-{data.get('session_id') or os.getppid()}.count"
     n = int(counter.read_text() or 0) if counter.exists() else 0

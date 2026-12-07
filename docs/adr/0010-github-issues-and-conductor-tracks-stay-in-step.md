@@ -17,6 +17,8 @@ Every open GitHub issue in a repo mounted under `src/*` (recursively), in the He
 
 A Stop hook (`track-sync.py hook`, registered in `.claude/settings.json`) runs the sync and blocks the stop with the STATUS markdown while any issue or PR is open. `stop_hook_active` allows the stop, and a cap of 3 blocks per session stops the hook holding a session forever. A failing `gh` call allows the stop.
 
+The owner triages first. An open issue is triaged once it carries a `priority:` label or has a real (non-stub) track. Stubs are scaffolded only for triaged issues, and the hook blocks only while a triaged issue or an open PR remains. Untriaged issues are listed under "Awaiting your triage" and never block a stop.
+
 Priority and type come from labels (`priority: x`, `bug`, `enhancement`, `documentation`) because the token has no `read:project` scope. Reading Projects v2 fields needs `gh auth refresh -s read:project`.
 
 ## Considered Options
