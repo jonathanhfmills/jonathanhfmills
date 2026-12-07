@@ -7,7 +7,7 @@ _2026-12-07 23:34Z. GitHub issues in every repo mounted under src/* (and the orc
 
 1. Review PR [HellFireAE/HellFireAE#8](https://github.com/HellFireAE/HellFireAE/pull/8): feat: Mount every HellFireAE repo as a submodule under src
 2. Review PR [HellFireAE/HellFireAE#6](https://github.com/HellFireAE/HellFireAE/pull/6): fix: Address Stage 1 review findings for Windows llama autostart
-3. HellFireAE/conductor-engine#27 (high): Task: Reproduce why a Teacher stop did not register (stop payload vs verdict parse in router.sh)
+3. HellFireAE/conductor-engine#27 (high): Task: Capture one live Teacher stop payload (agent_type, last_assistant_message, agent_transcript_path) to confirm which case fired
 4. HellFireAE/conductor-engine#30 (medium): Task: Human answers the issue's open questions (repo scope, Jira glyph policy, on-track glyph)
 5. HellFireAE/conductor-engine#31 (medium): Task: Define the manifest format and sample entries
 
@@ -31,7 +31,7 @@ _2026-12-07 23:34Z. GitHub issues in every repo mounted under src/* (and the orc
 
 | Repo | # | Title | Status | Type | Priority | Track | Progress |
 |---|---|---|---|---|---|---|---|
-| conductor-engine | [#27](https://github.com/HellFireAE/conductor-engine/issues/27) | Router/engine: reduce phase-buffer stalls (Teacher verdict not registered, Plan/Explore agent types missing) | open, new | bug | high | `conductor_engine_i27_20261207` | 0/9 |
+| conductor-engine | [#27](https://github.com/HellFireAE/conductor-engine/issues/27) | Router/engine: reduce phase-buffer stalls (Teacher verdict not registered, Plan/Explore agent types missing) | open, in progress | bug | high | `conductor_engine_i27_20261207` | 1/10 |
 | conductor-engine | [#30](https://github.com/HellFireAE/conductor-engine/issues/30) | Status glyph tracker: Python script and hook to prefix issue titles with on-track state | open, new | feature | medium | `conductor_engine_i30_20261207` | 0/8 |
 | conductor-engine | [#31](https://github.com/HellFireAE/conductor-engine/issues/31) | Forkable workspace bootstrap: manifest-driven src/*, make bootstrap | open, new | feature | medium | `conductor_engine_i31_20261207` | 0/7 |
 | conductor-engine | [#26](https://github.com/HellFireAE/conductor-engine/issues/26) | Conductor engine: optional pirate/rail-pun persona mode | open, new | feature | low | `conductor_engine_i26_20261207` | 0/1 |

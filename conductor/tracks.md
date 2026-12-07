@@ -3,7 +3,7 @@
 ---
 - [ ] **Track: Add Android Wear OS support (HellFireAE/aw-android-adb#1)** *Link: [./tracks/aw_android_adb_i1_20261207/index.md](./tracks/aw_android_adb_i1_20261207/index.md)*
 - [ ] **Track: Conductor engine: optional pirate/rail-pun persona mode (HellFireAE/conductor-engine#26)** *Link: [./tracks/conductor_engine_i26_20261207/index.md](./tracks/conductor_engine_i26_20261207/index.md)*
-- [ ] **Track: Router/engine: reduce phase-buffer stalls (Teacher verdict not registered, Plan/Explore agent types missing) (HellFireAE/conductor-engine#27)** *Link: [./tracks/conductor_engine_i27_20261207/index.md](./tracks/conductor_engine_i27_20261207/index.md)*
+- [~] **Track: Router/engine: reduce phase-buffer stalls (Teacher verdict not registered, Plan/Explore agent types missing) (HellFireAE/conductor-engine#27)** *Link: [./tracks/conductor_engine_i27_20261207/index.md](./tracks/conductor_engine_i27_20261207/index.md)*
 - [ ] **Track: Status glyph tracker: Python script and hook to prefix issue titles with on-track state (HellFireAE/conductor-engine#30)** *Link: [./tracks/conductor_engine_i30_20261207/index.md](./tracks/conductor_engine_i30_20261207/index.md)*
 - [ ] **Track: Forkable workspace bootstrap: manifest-driven src/*, make bootstrap (HellFireAE/conductor-engine#31)** *Link: [./tracks/conductor_engine_i31_20261207/index.md](./tracks/conductor_engine_i31_20261207/index.md)*
 - [ ] **Track: Evolve OpenClaw Wanda triad into the Cosmo & Wanda cognitive orchestration system (issue #1)** *Link: [./tracks/cosmo_wanda_orchestration_20261129/index.md](./tracks/cosmo_wanda_orchestration_20261129/index.md)*
