@@ -245,10 +245,10 @@ def registry_text(tracks, issues):
     return "# Tracks Registry\n\n---\n" + "\n".join(act) + "\n\n## Archived\n\n" + ("\n".join(arc) or "_none_") + "\n"
 
 
-def pr_links(p):
+def pr_links(p, issues):
     refs = {(p["repo"], c["number"]) for c in p.get("closingIssuesReferences") or []}
     refs |= {(p["repo"], int(n)) for n in re.findall(r"(?<![\w/])#(\d+)\b", p.get("body") or "")}
-    return sorted(r for r in refs if r[1] != p["number"])
+    return sorted(r for r in refs if r[1] != p["number"] and r in issues)
 
 
 def checks(p):
@@ -262,7 +262,7 @@ def checks(p):
 
 def pr_markdown(p, issues, by_issue, hook_mode=False):
     links = []
-    for key in pr_links(p):
+    for key in pr_links(p, issues):
         i = issues.get(key)
         if i:
             tr = ", ".join(t["id"] for t in by_issue.get(key, [])) or "no track"
@@ -310,7 +310,7 @@ def status_markdown(issues, prs, tracks):
     if prs:
         md += ["| Repo | PR | Title | State | Checks | Linked issues |", "|---|---|---|---|---|---|"]
         for p in prs.values():
-            lk = ", ".join(f"#{k[1]}" for k in pr_links(p)) or "-"
+            lk = ", ".join(f"#{k[1]}" for k in pr_links(p, issues)) or "-"
             md.append(f"| {p['repo'].split('/')[1]} | [#{p['number']}]({p['url']}) | {p['title']} | "
                       f"{'draft' if p['isDraft'] else 'ready'} | {checks(p)} | {lk} |")
     else:
