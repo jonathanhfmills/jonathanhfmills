@@ -13,6 +13,28 @@ Binaries live outside the repo in `~/.local/share/llama-spike/` (user-space, no 
 - Vulkan `llama-server --version` runs; `ldd` shows no missing libraries. Vulkan device: AMD Radeon 8060S Graphics (RADV STRIX_HALO).
 - ROCm `llama-server --version` runs and `ldd` shows no missing libraries. Whether it actually drives the GPU without system ROCm (`/opt/rocm` absent) is untested.
 - Prebuilt Ubuntu binaries run on CachyOS; no source build needed so far.
+- Build flags: none. All three components are prebuilt release binaries; nothing was compiled locally, so there are no local build flags to record.
+
+## Acceptance check runs (`scripts/check-inference.sh`)
+
+Failing run, closed port (no server):
+
+```
+$ bash scripts/check-inference.sh --url http://127.0.0.1:9 --model gemma4-12b --timeout 5
+curl: (7) Failed to connect to 127.0.0.1:9 after 0 ms: Could not connect to server
+FAIL gemma4-12b (timeout 5s)
+exit=1
+```
+
+Passing run, local stub answering `POST /v1/chat/completions` with 200 and `{}` (stub is a throwaway Python http.server, not in the repo):
+
+```
+$ bash scripts/check-inference.sh --url http://127.0.0.1:18089 --model gemma4-12b
+PASS gemma4-12b 0.0s
+exit=0
+```
+
+Missing value for a last-position flag (`--url`, `--model`, `--timeout`) exits 2 with usage on stderr. This is not a real-endpoint pass: it only proves the script logic.
 
 ## MTP detection (Gemma4-12b)
 
