@@ -8,8 +8,8 @@
     - [x] Record versions and build flags (spike-results.md)
     - [ ] Verify ROCm build drives the GPU
 - [ ] Task: Test Gemma4-12b with MTP on each backend; record result or blocker
-- [ ] Task: Spike router: llama-swap peers versus LiteLLM (`enable_pre_call_checks`, timeouts, retries, cooldown)
-    - [ ] Record which gives failover when the remote node is down
+- [x] Task: Spike router: llama-swap peers versus LiteLLM (`enable_pre_call_checks`, timeouts, retries, cooldown)
+    - [x] Record which gives failover when the remote node is down
 - [ ] Task: Measure memory, cold-load and tokens/s per model on Strix Halo and the 9070 XT; check GTT against issue #5
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 

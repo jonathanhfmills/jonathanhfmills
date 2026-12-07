@@ -46,3 +46,19 @@ Missing value for a last-position flag (`--url`, `--model`, `--timeout`) exits 2
 
 - Measurements (memory, cold-load, tokens/s, MTP speedup) need the GPU free. LM Studio GUI holds `:1234` and about 60 of 62 GB. Quitting it is a human action (it may be serving OpenClaw/Hermes right now).
 - Windows node setup and the real failover test need access to `desktop-lq6aug2`.
+
+## Router spike: llama-swap peers versus LiteLLM (stub backends, 2026-12-07)
+
+Method: two throwaway Python stubs answering `/v1/chat/completions` (`windows` on :18101, `wanda` on :18102). Real backends are not involved, so this proves routing and failover logic only, not latency or load behavior.
+
+| Router | Version | Windows stub up | Windows stub killed | Windows stub back |
+|--------|---------|-----------------|---------------------|-------------------|
+| llama-swap peers (`peers.windows.proxy`, model listed as a peer model) | v280 | routes to peer | **502** `peer proxy error: ... connection refused`; no fallback | not tested |
+| LiteLLM, two `gemma4-12b` deployments with `order: 1` / `order: 2`, `enable_pre_call_checks: true`, `num_retries: 1`, `allowed_fails: 1`, `cooldown_time: 30`, per-deployment `timeout: 5` | `litellm[proxy]` via `uvx` | `windows` (order 1) | `wanda` (order 2), both requests | `windows` again after the 30 s cooldown |
+
+Findings:
+- llama-swap peers route by model id to one peer and do not fail over. A model cannot fall back to a local process when its peer is down.
+- LiteLLM gives priority order, failover and recovery, as required.
+- Decision input for ADR 0009: LiteLLM on wanda in front; wanda's llama-swap is the local backend (cold-load, ttl, one warm Qwen); the Windows `llama-server` is addressed directly by LiteLLM as the preferred `gemma4-12b` deployment, with wanda's llama-swap as the fallback deployment.
+- LiteLLM refuses to start without `LITELLM_MASTER_KEY` (or a dangerous override). The spike used a throwaway key; production needs a real secret handled like `LM_API_TOKEN`.
+- Gemma 4 returns its answer in `reasoning_content` with empty `content` when `max_tokens` is small (seen on the real Windows node). The router config must disable thinking or set a larger budget for that model; measure before choosing.
