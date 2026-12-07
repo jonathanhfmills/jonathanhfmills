@@ -2,8 +2,8 @@
 
 ## Phase 1: Spike and measure
 
-- [ ] Task: Write failing acceptance checks as a script (`scripts/check-inference.sh`): endpoint answers, per-model request, failover timeout
-    - [ ] Define expected models and timeout as flags, no hardcoded hosts
+- [x] Task: Write failing acceptance checks as a script (`scripts/check-inference.sh`): endpoint answers, per-model request, failover timeout
+    - [x] Define expected models and timeout as flags, no hardcoded hosts
 - [ ] Task: Build or install llama.cpp (ROCm and Vulkan) and llama-swap on Strix Halo
     - [ ] Record versions and build flags
 - [ ] Task: Test Gemma4-12b with MTP on each backend; record result or blocker
