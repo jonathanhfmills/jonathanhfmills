@@ -1,0 +1,94 @@
+# LiteLLM router config for wanda (see docs/adr/0009-llamacpp-llamaswap-litellm-router.md).
+# Spike evidence: conductor/tracks/llamacpp_llamaswap_20261207/spike-results.md
+# ("Router spike"): two deployments of one model_name with order 1 / order 2,
+# enable_pre_call_checks, num_retries 1, allowed_fails 1, cooldown_time 30 and a
+# short per-deployment timeout serve from the preferred node, fail over to the
+# other, and return after the cooldown.
+#
+# order 1 = preferred (Windows PC over Tailscale, opportunistic).
+# order 2 = fallback (wanda llama-swap on 127.0.0.1:8089, cold-load so timeout 300).
+# Models only wanda serves list wanda only, with order 1.
+# The Windows llama-server serves whatever model it loaded; the upstream model id
+# is only a label, so openai/<id> is used consistently.
+# No secrets here: LITELLM_MASTER_KEY comes from the environment.
+
+model_list:
+  # wanda only
+  - model_name: qwen4-35b-a3b
+    litellm_params:
+      model: openai/qwen4-35b-a3b
+      api_base: http://127.0.0.1:8089/v1
+      api_key: none
+      order: 1
+      timeout: 300
+  - model_name: gpt-oss-safeguard-20b
+    litellm_params:
+      model: openai/gpt-oss-safeguard-20b
+      api_base: http://127.0.0.1:8089/v1
+      api_key: none
+      order: 1
+      timeout: 300
+  # gemma-4-12b-it-qat: Windows preferred, wanda fallback
+  - model_name: gemma-4-12b-it-qat
+    litellm_params:
+      model: openai/gemma-4-12b-it-qat
+      api_base: http://100.90.114.53:8081/v1
+      api_key: none
+      order: 1
+      timeout: 5
+      extra_body:
+        chat_template_kwargs:
+          enable_thinking: false
+  - model_name: gemma-4-12b-it-qat
+    litellm_params:
+      model: openai/gemma-4-12b-it-qat
+      api_base: http://127.0.0.1:8089/v1
+      api_key: none
+      order: 2
+      timeout: 300
+  # gemma4-12b: Windows preferred, wanda fallback
+  - model_name: gemma4-12b
+    litellm_params:
+      model: openai/gemma4-12b
+      api_base: http://100.90.114.53:8081/v1
+      api_key: none
+      order: 1
+      timeout: 5
+      extra_body:
+        chat_template_kwargs:
+          enable_thinking: false
+  - model_name: gemma4-12b
+    litellm_params:
+      model: openai/gemma4-12b
+      api_base: http://127.0.0.1:8089/v1
+      api_key: none
+      order: 2
+      timeout: 300
+  # embeddings: Windows preferred, wanda fallback
+  - model_name: text-embedding-embeddinggemma-2
+    litellm_params:
+      model: openai/text-embedding-embeddinggemma-2
+      api_base: http://100.90.114.53:8082/v1
+      api_key: none
+      order: 1
+      timeout: 5
+    model_info:
+      mode: embedding
+  - model_name: text-embedding-embeddinggemma-2
+    litellm_params:
+      model: openai/text-embedding-embeddinggemma-2
+      api_base: http://127.0.0.1:8089/v1
+      api_key: none
+      order: 2
+      timeout: 300
+    model_info:
+      mode: embedding
+
+router_settings:
+  enable_pre_call_checks: true
+  num_retries: 1
+  allowed_fails: 1
+  cooldown_time: 30
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

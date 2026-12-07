@@ -1,10 +1,20 @@
-.PHONY: help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways
+.PHONY: help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways llama-install llama-models llama-swap-config llama-swap router-account litellm-install llama-enable llama-check
 
 .DEFAULT_GOAL := gateways
 
 SHELL := /bin/bash
 USERSPACE_ROOT := $(CURDIR)
 HERMES_ROOT := $(USERSPACE_ROOT)/src/HellFireAE
+
+# -- Inference stack (llama.cpp + llama-swap + LiteLLM), see docs/adr/0009 --------
+LLAMA_SPIKE ?= $(HOME)/.local/share/llama-spike
+MODELS_SRC ?= $(HOME)/.lmstudio/models/unsloth
+# Pinned litellm version, validated in the track's spike (spike-results.md).
+LITELLM_VERSION ?= 1.112.3
+LLAMA_BUILD := llama-b13043
+LLAMA_MODELS := Qwen4-35B-A3B-GGUF gemma-4-12B-it-qat-GGUF gpt-oss-safeguard-20b-GGUF embeddinggemma-2-GGUF
+LITELLM_ENV := /home/router/.config/litellm/env
+EMBED_MODEL ?= text-embedding-embeddinggemma-2
 
 help:
 	@echo "Usage: make <target>"
@@ -22,6 +32,17 @@ help:
 	@echo "  lms-cli           Install LM Studio headless CLI (lms) under the lms account"
 	@echo "  lms-server        Install + enable lms's shared GPU inference server unit (LM Studio: chat/vision only)"
 	@echo "  gateways          gateway-accounts + gateway-acls + openclaw-gateway + hermes-gateway + cosmo-cli-config + lms-server"
+	@echo ""
+	@echo "Inference (llama.cpp + llama-swap + LiteLLM, run on wanda)"
+	@echo "  llama-install     Copy llama.cpp ($(LLAMA_BUILD), Vulkan) + llama-swap from LLAMA_SPIKE into /home/lms/llama"
+	@echo "  llama-models      Copy the four GGUF model dirs from MODELS_SRC into /home/lms/models (disk check first)"
+	@echo "  llama-swap-config Install config/llama-swap/config.yaml for lms and run llama-swap -validate"
+	@echo "  llama-swap        Install llama-swap user unit for lms (NOT enabled)"
+	@echo "  router-account    Create no-sudo, no-GPU 'router' account with linger (not part of gateways)"
+	@echo "  litellm-install   venv + litellm[proxy]==LITELLM_VERSION, config, env (0600), unit for router (NOT enabled)"
+	@echo "  llama-enable      Gated cutover: needs :1234 free + lms-server stopped + real key; enables llama-swap and litellm"
+	@echo "  llama-check       scripts/check-inference.sh against 127.0.0.1:4000 (qwen4-35b-a3b, gemma4-12b, embedding)"
+	@echo "  (none of these are part of 'gateways'; lms-server is never disabled here -- plan Phase 4)"
 	@echo ""
 	@echo "Media (run on desktop: i7-8700K, RTX 3080, separate machine from wanda-box)"
 	@echo "  desktop-tts       faster-qwen3-tts, native CUDA"
@@ -133,6 +154,108 @@ lms-server: lms-cli
 	@echo "lms-server installed. wanda/cosmo call it over loopback at 127.0.0.1:1234 -- no GPU device access needed on their end."
 
 gateways: gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-server
+
+# =============================================================================
+# Inference stack on wanda: llama.cpp + llama-swap (account lms) behind LiteLLM
+# (account router, no GPU). Deliberately NOT part of `gateways`: LM Studio
+# (lms-server, :1234) is live; llama-enable refuses to run until it is stopped.
+# See docs/adr/0009-llamacpp-llamaswap-litellm-router.md.
+# =============================================================================
+
+llama-install:
+	@id lms &>/dev/null || { echo "account lms does not exist -- run 'make gateway-accounts' first"; exit 1; }
+	@test -d "$(LLAMA_SPIKE)/vulkan/$(LLAMA_BUILD)" || { echo "missing $(LLAMA_SPIKE)/vulkan/$(LLAMA_BUILD) (set LLAMA_SPIKE)"; exit 1; }
+	@test -x "$(LLAMA_SPIKE)/swap/llama-swap" || { echo "missing $(LLAMA_SPIKE)/swap/llama-swap (set LLAMA_SPIKE)"; exit 1; }
+	sudo -u lms mkdir -p /home/lms/llama/$(LLAMA_BUILD)
+	sudo cp -a "$(LLAMA_SPIKE)/vulkan/$(LLAMA_BUILD)/." /home/lms/llama/$(LLAMA_BUILD)/
+	sudo cp -a "$(LLAMA_SPIKE)/swap/llama-swap" /home/lms/llama/llama-swap
+	sudo chown -R lms:lms /home/lms/llama
+	sudo -u lms /home/lms/llama/llama-swap --version
+	@echo "llama.cpp + llama-swap installed under /home/lms/llama (llama-swap runs as lms)"
+
+llama-models:
+	@id lms &>/dev/null || { echo "account lms does not exist -- run 'make gateway-accounts' first"; exit 1; }
+	@need=0; \
+	for m in $(LLAMA_MODELS); do \
+		test -d "$(MODELS_SRC)/$$m" || { echo "missing model dir $(MODELS_SRC)/$$m (set MODELS_SRC)"; exit 1; }; \
+		b=$$(find "$(MODELS_SRC)/$$m" -type f ! -name '*.off' ! -name 'mmproj*' -printf '%s\n' | awk '{s+=$$1} END{print s+0}'); \
+		echo "  $$m: $$(numfmt --to=iec $$b)"; \
+		need=$$((need + b)); \
+	done; \
+	avail=$$(df --output=avail -B1 /home | tail -n1 | tr -d ' '); \
+	echo "total to copy: $$(numfmt --to=iec $$need), free on /home: $$(numfmt --to=iec $$avail)"; \
+	[ "$$avail" -gt "$$need" ] || { echo "not enough free disk on /home"; exit 1; }
+	sudo -u lms mkdir -p /home/lms/models
+	@for m in $(LLAMA_MODELS); do \
+		echo "copying $$m"; \
+		tar -C "$(MODELS_SRC)" --exclude='*.off' --exclude='mmproj*' -cf - "$$m" | sudo tar -C /home/lms/models -xf - || exit 1; \
+	done
+	sudo chown -R lms:lms /home/lms/models
+	@echo "models copied to /home/lms/models (*.off excluded)"
+
+llama-swap-config:
+	sudo -u lms mkdir -p /home/lms/.config/llama-swap
+	sudo cp "$(CURDIR)/config/llama-swap/config.yaml" /home/lms/.config/llama-swap/config.yaml
+	sudo chown lms:lms /home/lms/.config/llama-swap/config.yaml
+	sudo -u lms /home/lms/llama/llama-swap -config /home/lms/.config/llama-swap/config.yaml -validate
+	@echo "llama-swap config installed and validated"
+
+llama-swap:
+	sudo -u lms mkdir -p /home/lms/.config/systemd/user
+	sudo cp "$(CURDIR)/config/systemd/llama-swap.service" /home/lms/.config/systemd/user/llama-swap.service
+	sudo chown lms:lms /home/lms/.config/systemd/user/llama-swap.service
+	sudo -u lms XDG_RUNTIME_DIR=/run/user/$$(id -u lms) systemctl --user daemon-reload
+	@echo "llama-swap.service installed but DISABLED and not started (port 8089). Cut over with: make llama-enable"
+
+# -- router: LiteLLM account (no sudo, no GPU groups) ---------------------------
+router-account:
+	@if id router &>/dev/null; then echo "router already exists"; \
+	else sudo useradd -r -m -s /bin/bash -c router router; fi
+	sudo loginctl enable-linger router
+	@echo "Account ready: router (no sudo, no video/render groups)"
+
+litellm-install:
+	@[ -n "$(LITELLM_VERSION)" ] || { echo "LITELLM_VERSION is not set -- take the pinned version from conductor/tracks/llamacpp_llamaswap_20261207/spike-results.md and run: make litellm-install LITELLM_VERSION=x.y.z"; exit 1; }
+	@id router &>/dev/null || { echo "account router does not exist -- run 'make router-account' first"; exit 1; }
+	sudo -u router mkdir -p /home/router/.venvs /home/router/.config/litellm /home/router/.config/systemd/user
+	sudo -u router python3 -m venv /home/router/.venvs/litellm
+	sudo -u router /home/router/.venvs/litellm/bin/pip install --upgrade pip
+	sudo -u router /home/router/.venvs/litellm/bin/pip install 'litellm[proxy]==$(LITELLM_VERSION)'
+	sudo cp "$(CURDIR)/config/litellm/config.yaml" /home/router/.config/litellm/config.yaml
+	sudo chown router:router /home/router/.config/litellm/config.yaml
+	@if sudo test -f $(LITELLM_ENV); then \
+		echo "$(LITELLM_ENV) exists -- left untouched"; \
+	else \
+		sudo install -m 0600 -o router -g router "$(CURDIR)/config/litellm/env.example" $(LITELLM_ENV); \
+		echo "Seeded $(LITELLM_ENV) (0600). Set LITELLM_MASTER_KEY to a real secret (replace SET_ME) before llama-enable."; \
+	fi
+	sudo cp "$(CURDIR)/config/systemd/litellm.service" /home/router/.config/systemd/user/litellm.service
+	sudo chown router:router /home/router/.config/systemd/user/litellm.service
+	sudo -u router XDG_RUNTIME_DIR=/run/user/$$(id -u router) systemctl --user daemon-reload
+	@echo "litellm installed but DISABLED and not started (port 4000). Cut over with: make llama-enable"
+
+# -- gated cutover: never touches lms-server (disabling it is plan Phase 4) ---------
+llama-enable:
+	@if ss -ltn | awk 'NR>1 {print $$4}' | grep -Eq '[:.]1234$$'; then \
+		echo "refusing: something is listening on :1234 (LM Studio?) -- stop it first"; exit 1; fi
+	@if pgrep -x lm-studio >/dev/null; then \
+		echo "refusing: the LM Studio app is running -- quit it first"; exit 1; fi
+	@if sudo -u lms XDG_RUNTIME_DIR=/run/user/$$(id -u lms) systemctl --user is-active --quiet lms-server.service; then \
+		echo "refusing: lms-server.service is active -- stop it first (this target never disables it)"; exit 1; fi
+	@if ! sudo test -f $(LITELLM_ENV) || sudo grep -q SET_ME $(LITELLM_ENV); then \
+		echo "refusing: $(LITELLM_ENV) missing or still contains SET_ME -- set LITELLM_MASTER_KEY first"; exit 1; fi
+	sudo -u lms XDG_RUNTIME_DIR=/run/user/$$(id -u lms) systemctl --user enable --now llama-swap.service
+	sudo -u router XDG_RUNTIME_DIR=/run/user/$$(id -u router) systemctl --user enable --now litellm.service
+	@echo "llama-swap (:8089) and litellm (:4000) enabled. Verify with: make llama-check"
+
+llama-check:
+	@key=$$(sudo sed -n 's/^LITELLM_MASTER_KEY=//p' $(LITELLM_ENV) | head -n1 | tr -d "\"'"); \
+	[ -n "$$key" ] || { echo "no LITELLM_MASTER_KEY in $(LITELLM_ENV)"; exit 1; }; \
+	export INFERENCE_API_KEY="$$key"; \
+	rc=0; \
+	bash "$(CURDIR)/scripts/check-inference.sh" --url http://127.0.0.1:4000 --model qwen4-35b-a3b --model gemma4-12b --timeout 120 || rc=1; \
+	bash "$(CURDIR)/scripts/check-inference.sh" --url http://127.0.0.1:4000 --embedding --model $(EMBED_MODEL) --timeout 120 || rc=1; \
+	exit $$rc
 
 # =============================================================================
 # desktop: separate machine (i7-8700K, RTX 3080, native CUDA) -- NOT wanda-box.

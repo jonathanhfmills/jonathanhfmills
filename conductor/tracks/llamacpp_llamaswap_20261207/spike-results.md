@@ -62,3 +62,16 @@ Findings:
 - Decision input for ADR 0009: LiteLLM on wanda in front; wanda's llama-swap is the local backend (cold-load, ttl, one warm Qwen); the Windows `llama-server` is addressed directly by LiteLLM as the preferred `gemma4-12b` deployment, with wanda's llama-swap as the fallback deployment.
 - LiteLLM refuses to start without `LITELLM_MASTER_KEY` (or a dangerous override). The spike used a throwaway key; production needs a real secret handled like `LM_API_TOKEN`.
 - Gemma 4 returns its answer in `reasoning_content` with empty `content` when `max_tokens` is small (seen on the real Windows node). The router config must disable thinking or set a larger budget for that model; measure before choosing.
+
+## LiteLLM version (Phase 3)
+
+`litellm[proxy]==1.112.3` loaded `config/litellm/config.yaml` and `/v1/models` listed all five ids (loopback, throwaway key, 2026-12-07). Pinned as the Makefile default `LITELLM_VERSION`.
+
+## Phase 3 config verification (no GPU, nothing enabled)
+
+- llama-swap v280 `-validate` on `config/llama-swap/config.yaml`: valid, 4 models.
+- Group semantics at runtime (stub servers via a wrapper script, real config otherwise): qwen4-35b-a3b preloaded and stayed resident; gemma, gpt-oss and the embedding model each replaced the previous swappable one; requests to qwen still answered. Not a memory test: real memory behavior is a Phase 1 measurement.
+- LiteLLM 1.112.3 under the unit's hardening (`systemd-run --user` with ProtectSystem=strict, ProtectHome=tmpfs, PrivateTmp, PrivateDevices, SystemCallFilter, empty capabilities, read-only venv and config binds): started, `/health/liveliness` answered after about 9 s, `/v1/models` listed all ids, no read-only or permission errors. The real unit's `InaccessiblePaths` and the `router` account's own paths were not exercised.
+- `systemd-analyze --user verify` on both units: only missing-binary complaints, expected until `make llama-install` and `make litellm-install` run.
+- Open for Phase 4: `make gateways` still runs `enable --now lms-server.service`, which would restart LM Studio after cutover. Remove it from `gateways` in the same change that repoints OpenClaw and Hermes.
+- Open for Phase 4: `llama-enable` refuses while LM Studio runs, but clients still target :1234 until repointed, so stop LM Studio, enable the router and repoint clients in one window.

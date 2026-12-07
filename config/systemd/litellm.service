@@ -1,0 +1,48 @@
+[Unit]
+Description=LiteLLM router (priority and failover across inference nodes, ADR 0009), loopback only
+After=network-online.target
+Wants=network-online.target
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+[Service]
+ExecStart=%h/.venvs/litellm/bin/litellm --config %h/.config/litellm/config.yaml --host 127.0.0.1 --port 4000
+EnvironmentFile=%h/.config/litellm/env
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+TimeoutStartSec=60
+OOMPolicy=continue
+KillMode=control-group
+Environment=HOME=%h
+Environment=TMPDIR=/tmp
+
+# -- Kernel-level sandbox: no GPU, no device access (account `router`, no video/render groups) --
+ProtectSystem=strict
+PrivateTmp=true
+PrivateDevices=true
+RemoveIPC=true
+RestrictNamespaces=yes
+ProtectHome=tmpfs
+BindReadOnlyPaths=%h/.venvs/litellm %h/.config/litellm
+InaccessiblePaths=/root /home/jon /home/wanda /home/cosmo /home/lms
+ProtectProc=invisible
+ProcSubset=pid
+NoNewPrivileges=true
+CapabilityBoundingSet=
+RestrictRealtime=true
+RestrictSUIDSGID=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+ProtectClock=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectHostname=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_INET AF_INET6
+
+[Install]
+WantedBy=default.target

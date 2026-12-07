@@ -1,0 +1,50 @@
+# llama-swap (lms user unit). Installed DISABLED. Cutover from lms-server only via the gated make target.
+[Unit]
+Description=llama-swap model router (Vulkan llama.cpp), loopback only, run by lms
+After=network-online.target
+Wants=network-online.target
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+[Service]
+ExecStart=%h/llama/llama-swap -config %h/.config/llama-swap/config.yaml -listen 127.0.0.1:8089
+Restart=always
+RestartSec=5
+TimeoutStopSec=60
+TimeoutStartSec=30
+OOMPolicy=continue
+KillMode=control-group
+Environment=HOME=%h
+Environment=TMPDIR=/tmp
+
+# -- Kernel-level sandbox, same conventions as lms-server.service --
+ProtectSystem=strict
+PrivateTmp=true
+RemoveIPC=true
+RestrictNamespaces=yes
+ProtectHome=tmpfs
+BindPaths=%h/llama %h/models %h/.cache
+BindReadOnlyPaths=%h/.config/llama-swap
+InaccessiblePaths=/root /home/jon /home/wanda /home/cosmo
+ProtectProc=invisible
+ProcSubset=pid
+NoNewPrivileges=true
+CapabilityBoundingSet=
+RestrictRealtime=true
+RestrictSUIDSGID=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+# PrivateDevices intentionally omitted: llama-server needs /dev/dri for Vulkan.
+# GPU access comes from group membership (video, render) on this account only.
+ProtectClock=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectHostname=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_INET AF_INET6
+
+[Install]
+WantedBy=default.target

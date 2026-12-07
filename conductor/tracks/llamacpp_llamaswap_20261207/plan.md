@@ -21,8 +21,8 @@
 
 ## Phase 3: Implement Strix Halo
 
-- [ ] Task: Add `config/llama-swap/` config and `config/systemd/` units (`llama-server`, `llama-swap`) reusing the `lms` sandbox
-- [ ] Task: Add `make` targets to the root `Makefile`; update `make help`
+- [x] Task: Add `config/llama-swap/` config and `config/systemd/` units (`llama-server`, `llama-swap`) reusing the `lms` sandbox
+- [x] Task: Add `make` targets to the root `Makefile`; update `make help`
 - [ ] Task: Run `scripts/check-inference.sh` against Strix Halo until it passes
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 

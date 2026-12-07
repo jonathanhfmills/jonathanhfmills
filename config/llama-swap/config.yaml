@@ -1,0 +1,75 @@
+# llama-swap v280 config for the lms account (installed to /home/lms/.config/llama-swap/config.yaml).
+# - No secrets in this file.
+# - Loopback only: every llama-server binds 127.0.0.1.
+# - All paths are the lms copies under /home/lms (not /home/jon/.lmstudio).
+# - Vulkan backend only.
+# - Flags are unproven until Phase 1 GPU measurements.
+healthCheckTimeout: 300
+logLevel: info
+startPort: 5800
+
+macros:
+  server: /home/lms/llama/llama-b13043/llama-server
+  models: /home/lms/models
+  common: "--host 127.0.0.1 --port ${PORT} --jinja -fa on -ngl all --no-webui"
+
+models:
+  qwen4-35b-a3b:
+    ttl: 0
+    cmd: >
+      ${server}
+      -m ${models}/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+      ${common}
+
+  gemma-4-12b-it-qat:
+    aliases:
+      - gemma4-12b
+    ttl: 600
+    cmd: >
+      ${server}
+      -m ${models}/gemma-4-12B-it-qat-GGUF/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf
+      ${common}
+      --reasoning off
+    # MTP flags: enable only after MTP test
+    # --spec-type draft-mtp --spec-draft-n-max 3
+
+  gpt-oss-safeguard-20b:
+    ttl: 300
+    cmd: >
+      ${server}
+      -m ${models}/gpt-oss-safeguard-20b-GGUF/gpt-oss-safeguard-20b-UD-Q4_K_XL.gguf
+      ${common}
+
+  text-embedding-embeddinggemma-2:
+    ttl: 300
+    cmd: >
+      ${server}
+      -m ${models}/embeddinggemma-2-GGUF/embeddinggemma-2-BF16.gguf
+      ${common}
+      --embedding --pooling mean
+
+routing:
+  router:
+    use: group
+    settings:
+      groups:
+        # Qwen stays warm: other groups can never unload it.
+        warm:
+          persistent: true
+          swap: false
+          exclusive: false
+          members:
+            - qwen4-35b-a3b
+        # Others swap among themselves without touching Qwen.
+        swappable:
+          swap: true
+          exclusive: false
+          members:
+            - gemma-4-12b-it-qat
+            - gpt-oss-safeguard-20b
+            - text-embedding-embeddinggemma-2
+
+hooks:
+  on_startup:
+    preload:
+      - qwen4-35b-a3b
