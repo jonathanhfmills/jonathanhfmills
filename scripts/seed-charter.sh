@@ -37,7 +37,8 @@ SEED="$REPO/config"
 CLAUDE_LIVE="$HOME/.claude/settings.json"
 CODEX_LIVE="$HOME/.codex/config.toml"
 AGY_LIVE="$HOME/.gemini/antigravity-cli/settings.json"
-HOOK_PROBE="$HOME/.claude/hooks/hfae/config/.claude/hooks/compas.sh"
+HFAE_CLONE="$HOME/.claude/hooks/hfae"
+HOOK_PROBE="$HFAE_CLONE/config/.claude/hooks/compas.sh"
 TS="$(date +%Y%m%d%H%M%S)"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 
@@ -98,7 +99,12 @@ project_mode() {
 
   echo "== claude-project: $target"
   if [ "$UNWIRE" = 0 ] && [ "$HOOKS" = 1 ] && [ ! -f "$HOOK_PROBE" ]; then
-    echo "WARN: hfae clone missing ($HOOK_PROBE); skipping hooks" >&2
+    if [ "$APPLY" = 1 ]; then
+      # Refuse before any backup or write: deny-only would leave the gate failing open.
+      echo "ERROR: hfae clone missing at $HFAE_CLONE (probe $HOOK_PROBE); refusing project apply, which would write deny rules with no hook wiring. Run the clone and pin step, then: make hfae-verify" >&2
+      exit 1
+    fi
+    echo "WARN: hfae clone missing at $HFAE_CLONE (probe $HOOK_PROBE); dry-run skips hooks. --apply will REFUSE (rc 1) until the clone exists; run make hfae-verify" >&2
     use_hooks=0
   fi
   if [ -f "$target" ]; then
