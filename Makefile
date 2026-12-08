@@ -318,7 +318,7 @@ seed-charter-apply: check-seeds
 # -- project-level wiring (ADR 0011 addendum 2026-12-08) --------------------------
 # Hooks clone and its pin. Moving the pin is a reviewed commit, never --remote.
 HFAE_CLONE ?= $(HOME)/.claude/hooks/hfae
-HFAE_PIN ?= d25d237ce8e2939059b96e2fbfddd1564ec4090e
+HFAE_PIN ?= 86751b70989feb5fd2cffbaf4a8ee436a3c930ea
 
 seed-charter-project: check-seeds
 	bash scripts/seed-charter.sh --project

@@ -34,6 +34,7 @@ This addendum adds to the record above. It does not replace the Decision or Cons
 ### Pin (D1)
 - The hook clone lives at `$HOME/.claude/hooks/hfae`, detached at `d25d237ce8e2939059b96e2fbfddd1564ec4090e`. That is the squash commit of HellFireAE/HellFireAE PR #12, the gate that retired `Agent(Plan)` and set the phase rules. The four suites at that commit reported fail=0.
 - Moving the pin is a deliberate commit in this repo, after the new revision is reviewed. Nothing updates the clone with `--remote`.
+- 2026-12-08: pin moved to 86751b70989feb5fd2cffbaf4a8ee436a3c930ea (HellFireAE PR #13, which stops quoted text from triggering the main-thread test-runner deny); the bullet above records the pin at addendum time. Move pins by deliberate commit; `make hfae-verify` checks the clone against HFAE_PIN in the Makefile.
 
 ### Matchers (H7, D4)
 - Project wiring uses the matchers `Agent|Task` and `Bash`. The `Write|Edit|MultiEdit|NotebookEdit` matcher is not wired. Without that choice the main thread could not write its own planning and tracking files under `docs/` and `conductor/`. Students write code inside the submodules, where their own charter gates them.
