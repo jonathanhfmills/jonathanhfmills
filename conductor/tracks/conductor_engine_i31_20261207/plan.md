@@ -1,16 +1,18 @@
 # Plan: Forkable workspace bootstrap (conductor-engine#31)
 
-Blocked until conductor-engine#27 lands.
+Blocked by conductor-engine#27; relation to #30: see issue #31 and #30.
 
-## Phase 1: Manifest
-- [ ] Task: Define the manifest format and sample entries
-- [ ] Task: Write tests for manifest parsing and verify
+## Phase 1: First requirements
+- [ ] Task: Write failing tests for issue #31 requirements (see issue)
+- [ ] Task: Satisfy issue #31 requirements (see issue)
+- [ ] Task: Teacher grade for Phase 1
 
-## Phase 2: Make targets
-- [ ] Task: Implement bootstrap, verify and add-repo
+## Phase 2: Remaining requirements
+- [ ] Task: Write failing tests for the remaining issue #31 requirements (see issue)
+- [ ] Task: Satisfy the remaining issue #31 requirements (see issue)
 - [ ] Task: Check no identity or secrets in tracked files
 - [ ] Task: Teacher grade for Phase 2
 
 ## Phase 3: Docs
-- [ ] Task: Fork-and-go doc
+- [ ] Task: Docs as required by the issue
 - [ ] Task: Teacher final audit, then human merge
