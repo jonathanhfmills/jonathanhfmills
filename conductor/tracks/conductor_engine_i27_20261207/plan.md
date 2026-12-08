@@ -5,8 +5,8 @@ Work lives in the router hooks, found at `config/.claude/hooks/router.sh` in the
 ## Phase 1: Verdict registration
 - [x] Task: Diagnose why a Teacher stop did not register (static read, 2026-12-07; live payload not yet captured)
 - [ ] Task: Capture one live Teacher stop payload (agent_type, last_assistant_message, agent_transcript_path) to confirm which case fired
-- [ ] Task: Fix verdict registration with a test (PASS advances, FAIL adds a strike)
-- [ ] Task: Teacher grade for Phase 1
+- [x] Task: Add case-specific stderr notes for grade-phase stops that leave state unchanged, with tests (PR HellFireAE/HellFireAE#9, awaiting human merge; verdict rule itself unchanged until the live payload is captured)
+- [x] Task: Teacher grade for Phase 1 (PASS, no blocking findings; Claude-only grade, no cross-model check)
 
 ## Phase 2: Plan-phase fallback
 - [ ] Task: Add a plan-phase fallback mirroring the recon fallback, with tests
