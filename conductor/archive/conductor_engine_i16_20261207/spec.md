@@ -1,4 +1,4 @@
-# Remove engine read/write limits on Student
+# private issue (HellFireAE/conductor-engine#16)
 
 Issue: [HellFireAE/conductor-engine#16](https://github.com/HellFireAE/conductor-engine/issues/16)
 

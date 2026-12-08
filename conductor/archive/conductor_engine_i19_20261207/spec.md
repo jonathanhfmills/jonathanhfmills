@@ -1,4 +1,4 @@
-# refactor: Codex-always-present Student/Teacher/Maintainer boundaries
+# private issue (HellFireAE/conductor-engine#19)
 
 Issue: [HellFireAE/conductor-engine#19](https://github.com/HellFireAE/conductor-engine/issues/19)
 

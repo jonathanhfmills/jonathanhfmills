@@ -1,4 +1,4 @@
-# Slim engine to Claude explore/plan + Codex execute
+# private issue (HellFireAE/conductor-engine#21)
 
 Issue: [HellFireAE/conductor-engine#21](https://github.com/HellFireAE/conductor-engine/issues/21)
 

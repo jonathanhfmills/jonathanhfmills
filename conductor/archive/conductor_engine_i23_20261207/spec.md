@@ -1,4 +1,4 @@
-# Implement Deterministic State Router & `SubagentStop` Loop Charter
+# private issue (HellFireAE/conductor-engine#23)
 
 Issue: [HellFireAE/conductor-engine#23](https://github.com/HellFireAE/conductor-engine/issues/23)
 

@@ -49,6 +49,16 @@ ERRORS = []
 PUBLIC = set()  # repos known public; the orchestrator repo is public, so nothing from other repos is copied into tracked files
 
 
+PLACEHOLDER, PR_PLACEHOLDER = "private issue", "private PR"
+
+
+def title(obj, redact=True, pr=False):
+    """Title for tracked output: placeholder when redacting and the repo is not known public."""
+    if redact and obj["repo"] not in PUBLIC:
+        return PR_PLACEHOLDER if pr else PLACEHOLDER
+    return obj["title"]
+
+
 def git_url(u):
     m = re.search(r"github\.com[:/]([\w.-]+)/([\w.-]+?)(?:\.git)?/?$", u.strip())
     return f"{m.group(1)}/{m.group(2)}" if m else None
@@ -183,10 +193,11 @@ def scaffold(issue, archived=False):
         {"track_id": tid, "type": typ, "status": "archived" if archived else "new", "issue": ref, "stub": True,
          "created_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}, indent=2) + "\n")
     body = (issue.get("body") or "").strip() if issue["repo"] in PUBLIC else ""
-    (d / "spec.md").write_text(f"# {issue['title']}\n\nIssue: [{ref}]({issue['url']})\n\n"
+    ttl = title(issue, True)
+    (d / "spec.md").write_text(f"# {ttl}\n\nIssue: [{ref}]({issue['url']})\n\n"
                                f"> Stub scaffolded by track-sync. Run /conductor:conductor-new-track to write the real spec.\n\n"
                                f"## Issue body\n\n{body[:3000] or '_see the issue link; not copied from a private or unknown-visibility repo_'}\n")
-    (d / "plan.md").write_text(f"# Plan: {issue['title']}\n\n" + (f"- [x] Task: Issue {ref} was closed on GitHub before a track existed; archived stub\n" if archived
+    (d / "plan.md").write_text(f"# Plan: {ttl}\n\n" + (f"- [x] Task: Issue {ref} was closed on GitHub before a track existed; archived stub\n" if archived
                                else f"- [ ] Task: Write the spec and plan for {ref} (conductor-new-track)\n"))
     (d / "index.md").write_text(f"# Track {tid}\n\n- [Spec](./spec.md)\n- [Plan](./plan.md)\n- [Metadata](./metadata.json)\n- Issue: [{ref}]({issue['url']})\n")
     return dict(id=tid, dir=d, archived=archived, meta=json.loads((d / "metadata.json").read_text()),
@@ -232,17 +243,23 @@ def sync(issues, apply):
     return acts, tracks
 
 
-def registry_text(tracks, issues):
+def registry_text(tracks, issues, redact=True):
     old = {}
     if REGISTRY.is_file():
         for m in re.finditer(r"\*\*(Track: .*?)\*\*.*?/([^/]+)/index\.md", REGISTRY.read_text()):
             old[m.group(2)] = m.group(1)
 
     def line(t):
-        desc = old.get(t["id"])
+        private = redact and t["issue"] and t["issue"][0] not in PUBLIC
+        desc = None if private else old.get(t["id"])
         if not desc:
             i = issues.get(t["issue"]) if t["issue"] else None
-            desc = f"Track: {i['title']} ({t['issue'][0]}#{t['issue'][1]})" if i else f"Track: {t['id']}"
+            if i:
+                desc = f"Track: {title(i, redact)} ({t['issue'][0]}#{t['issue'][1]})"
+            elif private:
+                desc = f"Track: {PLACEHOLDER} ({t['issue'][0]}#{t['issue'][1]})"
+            else:
+                desc = f"Track: {t['id']}"
         mark = "x" if t["archived"] or (t["done"] and not t["open"]) else "~" if t["done"] else " "
         base = "archive" if t["archived"] else "tracks"
         return f"- [{mark}] **{desc}** *Link: [./{base}/{t['id']}/index.md](./{base}/{t['id']}/index.md)*"
@@ -267,23 +284,25 @@ def checks(p):
     return f"{len(bad)} failing" if bad else f"{len(pend)} pending" if pend else f"{len(roll)} passing"
 
 
-def pr_markdown(p, issues, by_issue, hook_mode=False):
+def pr_markdown(p, issues, by_issue, redact=True):
+    private = redact and p["repo"] not in PUBLIC
     links = []
     for key in pr_links(p, issues):
         i = issues.get(key)
         if i:
             tr = ", ".join(t["id"] for t in by_issue.get(key, [])) or "no track"
-            links.append(f"- [{key[0]}#{key[1]}]({i['url']}) {i['title']} ({i['state'].lower()}; track: {tr})")
+            links.append(f"- [{key[0]}#{key[1]}]({i['url']}) {title(i, redact)} ({i['state'].lower()}; track: {tr})")
     st = "draft" if p["isDraft"] else "ready for review"
-    return (f"{GEN}\n# PR {p['repo']}#{p['number']}: {p['title']}\n\n"
+    branch = "_private_" if private else f"`{p['headRefName']}` into `{p['baseRefName']}`"
+    return (f"{GEN}\n# PR {p['repo']}#{p['number']}: {title(p, redact, True)}\n\n"
             f"| Field | Value |\n|---|---|\n| Status | {st} |\n| Review decision | {p.get('reviewDecision') or 'review required'} |\n"
-            f"| Checks | {checks(p)} |\n| Author | {p['author']['login']} |\n| Branch | `{p['headRefName']}` into `{p['baseRefName']}` |\n"
+            f"| Checks | {checks(p)} |\n| Author | {p['author']['login']} |\n| Branch | {branch} |\n"
             f"| Size | +{p['additions']} -{p['deletions']} in {p['changedFiles']} files |\n| Updated | {p['updatedAt']} |\n"
             f"| Link | {p['url']} |\n\n## Linked issues (update after review)\n\n" + ("\n".join(links) or "_none found_") +
-            f"\n\n## Description\n\n{(p.get('body') or '').strip()[:4000] if p['repo'] in PUBLIC or hook_mode else '_see the PR link_'}\n")
+            f"\n\n## Description\n\n{(p.get('body') or '').strip()[:4000] if not private else '_see the PR link_'}\n")
 
 
-def status_markdown(issues, prs, tracks):
+def status_markdown(issues, prs, tracks, redact=True):
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%MZ")
     by_issue = {}
     for t in tracks:
@@ -294,11 +313,13 @@ def status_markdown(issues, prs, tracks):
     opens = [i for i in all_open if triaged(i, by_issue.get((i["repo"], i["number"]), []))]
     untri = [i for i in all_open if i not in opens]
     md = [GEN, f"# Status\n\n_{now}. GitHub issues in every repo mounted under src/* (and the orchestrator itself) are the source of truth; each has a track._\n", "## Next up\n"]
-    steps = [f"Review PR [{p['repo']}#{p['number']}]({p['url']}): {p['title']}" for p in prs.values() if not p["isDraft"]]
+    steps = [f"Review PR [{p['repo']}#{p['number']}]({p['url']}): {title(p, redact, True)}" for p in prs.values() if not p["isDraft"]]
     for i in opens:
         ts = [t for t in by_issue.get((i["repo"], i["number"]), []) if not t["archived"]]
         nxt = next((t["next"] for t in ts if t["next"]), "")
-        steps.append(f"{i['repo']}#{i['number']} ({label_fields(i)[1]}): {nxt or i['title']}")
+        if redact and i["repo"] not in PUBLIC:
+            nxt = ""
+        steps.append(f"{i['repo']}#{i['number']} ({label_fields(i)[1]}): {nxt or title(i, redact)}")
     md += [f"{n}. {s}" for n, s in enumerate(steps[:5], 1)] or ["Nothing open. Pick the next goal."]
     md += ["", "## Repos in scope\n", "| Repo | Mounted at | Open issues | Open PRs |", "|---|---|---|---|"]
     for r in sorted(MOUNTS):
@@ -314,12 +335,12 @@ def status_markdown(issues, prs, tracks):
         tr = ", ".join(f"`{t['id']}`" for t in ts) or "**none**"
         prog = ", ".join(f"{t['done']}/{t['done'] + t['open']}" for t in ts) or "-"
         st = "open, " + (phase(ts[0]).replace("_", " ") if ts else "no track")
-        md.append(f"| {i['repo'].split('/')[1]} | [#{i['number']}]({i['url']}) | {i['title']} | {st} | {typ} | {prio} | {tr} | {prog} |")
+        md.append(f"| {i['repo'].split('/')[1]} | [#{i['number']}]({i['url']}) | {title(i, redact)} | {st} | {typ} | {prio} | {tr} | {prog} |")
     md += ["", f"## Awaiting your triage ({len(untri)})\n",
            "Add a `priority: high|medium|low` label (and a type label) to an issue to triage it. A track is created once it is triaged.\n"]
     if untri:
         md += ["| Repo | # | Title | Labels |", "|---|---|---|---|"]
-        md += [f"| {i['repo'].split('/')[1]} | [#{i['number']}]({i['url']}) | {i['title']} | {', '.join(label_fields(i)[2]) or '-'} |" for i in untri]
+        md += [f"| {i['repo'].split('/')[1]} | [#{i['number']}]({i['url']}) | {title(i, redact)} | {', '.join(label_fields(i)[2]) or '-'} |" for i in untri]
     else:
         md.append("_none_")
     md += ["", "## Pull requests needing review\n"]
@@ -327,13 +348,13 @@ def status_markdown(issues, prs, tracks):
         md += ["| Repo | PR | Title | State | Checks | Linked issues |", "|---|---|---|---|---|---|"]
         for p in prs.values():
             lk = ", ".join(f"#{k[1]}" for k in pr_links(p, issues)) or "-"
-            md.append(f"| {p['repo'].split('/')[1]} | [#{p['number']}]({p['url']}) | {p['title']} | "
+            md.append(f"| {p['repo'].split('/')[1]} | [#{p['number']}]({p['url']}) | {title(p, redact, True)} | "
                       f"{'draft' if p['isDraft'] else 'ready'} | {checks(p)} | {lk} |")
     else:
         md.append("_none_")
     ext = [t for t in tracks if not t["archived"] and (not t["issue"] or t["issue"] not in issues)]
     md += ["", "## Tracks outside the org issue scope\n"]
-    md += [f"- `{t['id']}`: issue `{t['meta'].get('issue', 'unbound')}`, {t['done']}/{t['done'] + t['open']} tasks, next: {t['next'] or 'none'}" for t in ext] or ["_none_"]
+    md += [f"- `{t['id']}`: issue `{t['meta'].get('issue', 'unbound')}`, {t['done']}/{t['done'] + t['open']} tasks, next: {PLACEHOLDER if redact and t['issue'] and t['issue'][0] not in PUBLIC and t['next'] else t['next'] or 'none'}" for t in ext] or ["_none_"]
     if ERRORS:
         md += ["", "## Fetch errors\n"] + [f"- {e}" for e in ERRORS]
     arc = [t for t in tracks if t["archived"]]
@@ -341,18 +362,19 @@ def status_markdown(issues, prs, tracks):
     return "\n".join(md) + "\n"
 
 
-def write_outputs(issues, prs, tracks):
+def write_outputs(issues, prs, tracks, redact=True):
     by_issue = {}
     for t in tracks:
         if t["issue"]:
             by_issue.setdefault(t["issue"], []).append(t)
-    REGISTRY.write_text(registry_text(tracks, issues))
-    STATUS.write_text(status_markdown(issues, prs, tracks))
+    redact = True  # tracked files are committed to a public repo: always redact
+    REGISTRY.write_text(registry_text(tracks, issues, redact))
+    STATUS.write_text(status_markdown(issues, prs, tracks, redact))
     REVIEWS.mkdir(exist_ok=True)
     keep = set()
     for p in prs.values():
         f = REVIEWS / f"{p['repo'].split('/')[1]}-pr-{p['number']}.md"
-        f.write_text(pr_markdown(p, issues, by_issue)); keep.add(f)
+        f.write_text(pr_markdown(p, issues, by_issue, redact)); keep.add(f)
     for f in REVIEWS.glob("*.md"):
         if f not in keep and f.read_text().startswith(GEN):
             f.unlink()
@@ -370,8 +392,8 @@ def hook():
         for t in tracks:
             if t["issue"]:
                 by_issue.setdefault(t["issue"], []).append(t)
-        md = status_markdown(issues, prs, tracks)
-        md += "".join("\n---\n" + pr_markdown(p, issues, by_issue, True).replace(GEN + "\n", "") for p in prs.values())
+        md = status_markdown(issues, prs, tracks, redact=False)
+        md += "".join("\n---\n" + pr_markdown(p, issues, by_issue, redact=False).replace(GEN + "\n", "") for p in prs.values())
     except Exception as e:  # a broken hook must never trap the session
         print(f"track-sync hook: {e}", file=sys.stderr)
         return 0
@@ -402,7 +424,7 @@ def main():
     print(("applied" if apply else "dry run") + f": {len(acts)} action(s)")
     for a in acts:
         print(" -", a)
-    print(status_markdown(issues, prs, tracks))
+    print(status_markdown(issues, prs, tracks, redact=not apply))
     return 0
 
 

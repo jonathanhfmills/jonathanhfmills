@@ -1,4 +1,4 @@
-# Main thread blocked from worktree git ops (remove/exit); push teacher-only
+# private issue (HellFireAE/conductor-engine#20)
 
 Issue: [HellFireAE/conductor-engine#20](https://github.com/HellFireAE/conductor-engine/issues/20)
 

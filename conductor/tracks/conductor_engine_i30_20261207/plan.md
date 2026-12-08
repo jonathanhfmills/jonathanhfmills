@@ -1,4 +1,4 @@
-# Plan: Status tracker (conductor-engine#30)
+# Plan: private issue (HellFireAE/conductor-engine#30)
 
 Blocked by conductor-engine#27. Deferred items: see issue #30.
 

@@ -1,4 +1,4 @@
-# Plan: Router state stalls (conductor-engine#27)
+# Plan: private issue (HellFireAE/conductor-engine#27)
 
 Work lives in the router hooks, found at `config/.claude/hooks/router.sh` in the HellFireAE repo (not in conductor-engine). Phase 2 starts after PR HellFireAE/HellFireAE#9 merges. Each phase runs through the Student ladder with a Teacher gate. Details: the issue.
 

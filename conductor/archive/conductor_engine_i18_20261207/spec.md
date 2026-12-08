@@ -1,4 +1,4 @@
-# Umbrella-ticket time logging in nightly log_time.py; move time scripts into engine
+# private issue (HellFireAE/conductor-engine#18)
 
 Issue: [HellFireAE/conductor-engine#18](https://github.com/HellFireAE/conductor-engine/issues/18)
 

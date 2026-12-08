@@ -1,4 +1,4 @@
-# Plan: Forkable workspace bootstrap (conductor-engine#31)
+# Plan: private issue (HellFireAE/conductor-engine#31)
 
 Blocked by conductor-engine#27; relation to #30: see issue #31 and #30.
 

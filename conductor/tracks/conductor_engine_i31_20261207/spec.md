@@ -1,4 +1,4 @@
-# Spec: Forkable workspace bootstrap (conductor-engine#31)
+# Spec: private issue (HellFireAE/conductor-engine#31)
 
 Source of truth: GitHub issue HellFireAE/conductor-engine#31 (private). This file is a pointer so the public repo does not copy private text.
 

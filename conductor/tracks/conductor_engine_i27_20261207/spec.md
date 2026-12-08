@@ -1,4 +1,4 @@
-# Spec: Router state stalls (conductor-engine#27)
+# Spec: private issue (HellFireAE/conductor-engine#27)
 
 Source of truth: GitHub issue HellFireAE/conductor-engine#27 (private). This file is a pointer so the public repo does not copy private text.
 

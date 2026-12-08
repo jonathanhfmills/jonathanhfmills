@@ -1,4 +1,4 @@
-# Cross-Vendor: local commits by Student, remote push and E2E by Codex Teacher
+# private issue (HellFireAE/conductor-engine#17)
 
 Issue: [HellFireAE/conductor-engine#17](https://github.com/HellFireAE/conductor-engine/issues/17)
 

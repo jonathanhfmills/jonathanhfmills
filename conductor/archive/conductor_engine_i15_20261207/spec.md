@@ -1,4 +1,4 @@
-# Ensure az/gh PR bodies are good via repo pull_request_template.md
+# private issue (HellFireAE/conductor-engine#15)
 
 Issue: [HellFireAE/conductor-engine#15](https://github.com/HellFireAE/conductor-engine/issues/15)
 

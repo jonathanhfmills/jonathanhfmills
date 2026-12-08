@@ -1,4 +1,4 @@
-# Spec: Status tracker (conductor-engine#30)
+# Spec: private issue (HellFireAE/conductor-engine#30)
 
 Source of truth: GitHub issue HellFireAE/conductor-engine#30 (private). This file is a pointer so the public repo does not copy private text.
 

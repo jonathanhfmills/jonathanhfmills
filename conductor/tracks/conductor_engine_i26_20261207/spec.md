@@ -1,4 +1,4 @@
-# Conductor engine: optional pirate/rail-pun persona mode
+# private issue (HellFireAE/conductor-engine#26)
 
 Issue: [HellFireAE/conductor-engine#26](https://github.com/HellFireAE/conductor-engine/issues/26)
 
