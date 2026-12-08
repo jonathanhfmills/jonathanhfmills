@@ -1,4 +1,4 @@
-.PHONY: help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways llama-install llama-models llama-swap-config llama-swap router-account litellm-install llama-enable llama-check track-sync track-sync-check
+.PHONY: help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways llama-install llama-models llama-swap-config llama-swap router-account litellm-install llama-enable llama-check track-sync track-sync-check check-seeds seed-charter seed-charter-apply
 
 .DEFAULT_GOAL := gateways
 
@@ -43,6 +43,11 @@ help:
 	@echo "  llama-enable      Gated cutover: needs :1234 free + lms-server stopped + real key; enables llama-swap and litellm"
 	@echo "  llama-check       scripts/check-inference.sh against 127.0.0.1:4000 (qwen4-35b-a3b, gemma4-12b, embedding)"
 	@echo "  (none of these are part of 'gateways'; lms-server is never disabled here -- plan Phase 4)"
+	@echo ""
+	@echo "Charter seeds (ADR 0011)"
+	@echo "  check-seeds         Scan config/{claude,codex,agy} charter fragments for secrets/personal paths"
+	@echo "  seed-charter        check-seeds, then scripts/seed-charter.sh dry-run (shows merge, writes nothing)"
+	@echo "  seed-charter-apply  check-seeds, then scripts/seed-charter.sh --apply (backs up live configs first)"
 	@echo ""
 	@echo "Media (run on desktop: i7-8700K, RTX 3080, separate machine from wanda-box)"
 	@echo "  desktop-tts       faster-qwen3-tts, native CUDA"
@@ -296,3 +301,13 @@ track-sync-check:
 
 track-sync:
 	python3 scripts/track-sync.py --apply
+
+# --- charter config seeds (ADR 0011) ---
+check-seeds:
+	bash scripts/check-seeds.sh
+
+seed-charter: check-seeds
+	bash scripts/seed-charter.sh
+
+seed-charter-apply: check-seeds
+	bash scripts/seed-charter.sh --apply

@@ -1,0 +1,4 @@
+# >>> charter
+# Charter seed. Teacher runs as `codex exec -s read-only`.
+# Machine-specific keys (model, projects, auth) stay in the live file.
+# <<< charter
