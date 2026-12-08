@@ -10,6 +10,52 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$HFAE_ROUTER_OFF\" ] || bash \"$HOME/.claude/hooks/hfae/config/.claude/hooks/agent-gate-compas.sh\""
+          }
+        ]
+      },
+      {
+        "matcher": "Agent|Task|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$HFAE_ROUTER_OFF\" ] || bash \"$HOME/.claude/hooks/hfae/config/.claude/hooks/compas.sh\" pretool"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$HFAE_ROUTER_OFF\" ] || bash \"$HOME/.claude/hooks/hfae/config/.claude/hooks/compas.sh\" subagent-stop"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$HFAE_ROUTER_OFF\" ] || bash \"$HOME/.claude/hooks/hfae/config/.claude/hooks/compas.sh\" session-start"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Agent(general-purpose)",
+      "Agent(claude)"
     ]
   }
 }
