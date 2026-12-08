@@ -10,7 +10,7 @@ Work lives in the router hooks, found at `config/.claude/hooks/router.sh` in the
 
 ## Phase 2 (see issue)
 - [x] Task: Write failing tests for issue #27 acceptance 1-5 (see issue) that this phase covers (PR HellFireAE/HellFireAE#10)
-- [x] Task: Implement issue #27 acceptance 1-5 (see issue) that this phase covers (PR HellFireAE/HellFireAE#10, awaiting human merge)
+- [x] Task: Implement issue #27 acceptance 1-5 (see issue) that this phase covers (PR HellFireAE/HellFireAE#10, merged 2026-12-08)
 - [x] Task: Teacher grade for Phase 2 (PASS after one FAIL; Claude-only grade, no cross-model check)
 
 ## Phase 3 (see issue)
