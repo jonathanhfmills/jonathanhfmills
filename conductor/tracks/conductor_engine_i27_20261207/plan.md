@@ -16,8 +16,8 @@ Work lives in the router hooks, found at `config/.claude/hooks/router.sh` in the
 ## Phase 3 (see issue)
 Later work noted in issue #27 comments is out of scope; refresh issue state before Phase 3.
 
-- [x] Task: Write failing tests for issue #27 acceptance 1-5 (see issue) that this phase covers (PR HellFireAE/HellFireAE#10)
-- [x] Task: Implement issue #27 acceptance 1-5 (see issue) that this phase covers (PR HellFireAE/HellFireAE#10, awaiting human merge)
+- [ ] Task: Write failing tests for issue #27 acceptance 1-5 (see issue) that this phase covers
+- [ ] Task: Implement issue #27 acceptance 1-5 (see issue) that this phase covers
 - [ ] Task: Teacher grade for Phase 3
 
 ## Phase 4: Docs
