@@ -3,7 +3,7 @@
 Blocked by conductor-engine#27. Deferred items: see issue #30.
 
 ## Phase 1: Decisions
-- [ ] Task: Human answers the open questions in issue #30.
+- [x] Task: Human answers the open questions in issue #30. (Answered 2026-12-08; decisions recorded on the issue.)
 - [ ] Task: ADR if the issue requires one
 - [ ] Task: Gate note: Phase 2 does not start until the human answers and #27 has merged
 

@@ -4,7 +4,7 @@
 - [ ] **Track: Add Android Wear OS support (HellFireAE/aw-android-adb#1)** *Link: [./tracks/aw_android_adb_i1_20261207/index.md](./tracks/aw_android_adb_i1_20261207/index.md)*
 - [ ] **Track: private issue (HellFireAE/conductor-engine#26)** *Link: [./tracks/conductor_engine_i26_20261207/index.md](./tracks/conductor_engine_i26_20261207/index.md)*
 - [~] **Track: private issue (HellFireAE/conductor-engine#27)** *Link: [./tracks/conductor_engine_i27_20261207/index.md](./tracks/conductor_engine_i27_20261207/index.md)*
-- [ ] **Track: private issue (HellFireAE/conductor-engine#30)** *Link: [./tracks/conductor_engine_i30_20261207/index.md](./tracks/conductor_engine_i30_20261207/index.md)*
+- [~] **Track: private issue (HellFireAE/conductor-engine#30)** *Link: [./tracks/conductor_engine_i30_20261207/index.md](./tracks/conductor_engine_i30_20261207/index.md)*
 - [ ] **Track: private issue (HellFireAE/conductor-engine#31)** *Link: [./tracks/conductor_engine_i31_20261207/index.md](./tracks/conductor_engine_i31_20261207/index.md)*
 - [ ] **Track: private issue (HellFireAE/Cosmo-and-Wanda#1)** *Link: [./tracks/cosmo_wanda_orchestration_20261129/index.md](./tracks/cosmo_wanda_orchestration_20261129/index.md)*
 - [ ] **Track: private issue (HellFireAE/conductor-engine#32)** *Link: [./tracks/gate_tools_20261206/index.md](./tracks/gate_tools_20261206/index.md)*
