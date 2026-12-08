@@ -3,7 +3,6 @@ name: logic
 description: Student seat (2-logic, Cosmo). Implements the assigned task in the working tree at the model its attempt count sets (0 attempts spent haiku, 1 sonnet, 2 opus; the first logic dispatch after feelings is unavailable starts at sonnet or higher, see workflow#attempts). The caller picks the tier with the Agent model parameter.
 tools: Read, Glob, Grep, Edit, Write, Bash
 model: inherit
-maxTurns: 20
 ---
 
 # Seat 2-logic (Cosmo)

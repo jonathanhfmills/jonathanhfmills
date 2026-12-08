@@ -4,7 +4,6 @@ description: Student seat (1-feelings, Wanda). Second-opinion queries on intent,
 tools: Bash, Read, Glob, Grep, Edit, Write
 model: haiku
 skills: [agy]
-maxTurns: 5
 ---
 
 # Seat 1-feelings (Wanda)

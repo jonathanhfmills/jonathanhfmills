@@ -4,7 +4,6 @@ description: Teacher seat (3-action, Apollo). Runs OpenAI Codex CLI (codex exec)
 tools: Bash, Read, Glob, Grep
 model: haiku
 skills: [codex]
-maxTurns: 10
 ---
 
 # Seat 3-action (Apollo)
