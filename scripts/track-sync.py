@@ -88,13 +88,24 @@ def discover_repos():
     origin = subprocess.run(["git", "-C", str(ROOT), "remote", "get-url", "origin"], capture_output=True, text=True).stdout
     if git_url(origin):
         MOUNTS.setdefault(git_url(origin), []).append("(orchestrator root)")
+    listed = set()
     try:
         for r in gh("repo", "list", ORG, "--limit", "100", "--no-archived", "--json", "name,isPrivate"):
             MOUNTS.setdefault(f"{ORG}/{r['name']}", [])
+            listed.add(f"{ORG}/{r['name']}")
             if not r["isPrivate"]:
                 PUBLIC.add(f"{ORG}/{r['name']}")
     except RuntimeError as e:
         ERRORS.append(f"org repo list: {e}")
+    for repo in MOUNTS:
+        if repo in PUBLIC or repo in listed or repo.split("/")[0] not in OWNERS:
+            continue
+        try:
+            if not gh("repo", "view", repo, "--json", "isPrivate")["isPrivate"]:
+                PUBLIC.add(repo)
+        except (RuntimeError, KeyError, subprocess.TimeoutExpired) as e:
+            # fail closed: stays redacted, but make the failed lookup visible
+            ERRORS.append(f"{repo}: visibility lookup failed ({type(e).__name__}); kept redacted")
     return sorted(r for r in MOUNTS if MOUNTS[r] or r.split("/")[0] in OWNERS)
 
 
