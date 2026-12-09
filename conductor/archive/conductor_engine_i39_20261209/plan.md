@@ -19,6 +19,6 @@ Edit target: the conductor-engine docs in the pinned submodule at `conductor-eng
   - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 - [ ] Task: Phase 3 - roll out
   - [x] Teacher opens the PR from the conductor-engine docs branch into main (needs a token with PR write scope, or a human opens it). PR: https://github.com/HellFireAE/conductor-engine/pull/40, squash-merged as 3e41bca6805da58141ef8107aa730553915cee7e.
-  - [ ] After the PR merges, the orchestrator bumps the conductor-engine pin by a deliberate commit. Never a blind `git submodule update --remote`.
+  - [x] After the PR merges, the orchestrator bumps the conductor-engine pin by a deliberate commit. Never a blind `git submodule update --remote`. (pin bumped to 3e41bca in commit e5b51e7)
   - [x] Teacher posts the result as a comment on HellFireAE/conductor-engine#39. Commented and closed.
   - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)

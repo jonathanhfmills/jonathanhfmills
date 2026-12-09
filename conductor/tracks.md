@@ -6,6 +6,7 @@
 - [~] **Track: private issue (HellFireAE/conductor-engine#27)** *Link: [./tracks/conductor_engine_i27_20261207/index.md](./tracks/conductor_engine_i27_20261207/index.md)*
 - [~] **Track: private issue (HellFireAE/conductor-engine#30)** *Link: [./tracks/conductor_engine_i30_20261207/index.md](./tracks/conductor_engine_i30_20261207/index.md)*
 - [ ] **Track: private issue (HellFireAE/conductor-engine#31)** *Link: [./tracks/conductor_engine_i31_20261207/index.md](./tracks/conductor_engine_i31_20261207/index.md)*
+- [~] **Track: private issue (HellFireAE/conductor-engine#38)** *Link: [./tracks/conductor_engine_i38_20261209/index.md](./tracks/conductor_engine_i38_20261209/index.md)*
 - [ ] **Track: private issue (HellFireAE/Cosmo-and-Wanda#1)** *Link: [./tracks/cosmo_wanda_orchestration_20261129/index.md](./tracks/cosmo_wanda_orchestration_20261129/index.md)*
 - [ ] **Track: private issue (HellFireAE/conductor-engine#32)** *Link: [./tracks/gate_tools_20261206/index.md](./tracks/gate_tools_20261206/index.md)*
 - [ ] **Track: Refactor holistic-ai: triage interview + independent AI agent files (HellFireAE/git-orchestrator#1)** *Link: [./tracks/git_orchestrator_i1_20261207/index.md](./tracks/git_orchestrator_i1_20261207/index.md)*
@@ -28,4 +29,6 @@
 - [x] **Track: private issue (HellFireAE/conductor-engine#20)** *Link: [./archive/conductor_engine_i20_20261207/index.md](./archive/conductor_engine_i20_20261207/index.md)*
 - [x] **Track: private issue (HellFireAE/conductor-engine#21)** *Link: [./archive/conductor_engine_i21_20261207/index.md](./archive/conductor_engine_i21_20261207/index.md)*
 - [x] **Track: private issue (HellFireAE/conductor-engine#23)** *Link: [./archive/conductor_engine_i23_20261207/index.md](./archive/conductor_engine_i23_20261207/index.md)*
+- [x] **Track: private issue (HellFireAE/conductor-engine#39)** *Link: [./archive/conductor_engine_i39_20261209/index.md](./archive/conductor_engine_i39_20261209/index.md)*
+- [x] **Track: private issue (HellFireAE/Cosmo-and-Wanda#3)** *Link: [./archive/cosmo_and_wanda_i3_20261208/index.md](./archive/cosmo_and_wanda_i3_20261208/index.md)*
 - [x] **Track: private issue (HellFireAE/conductor-engine#28)** *Link: [./archive/typescript_styleguide_20261206/index.md](./archive/typescript_styleguide_20261206/index.md)*
