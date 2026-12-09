@@ -1,6 +1,6 @@
-# Spec: WordPress wp-env, staging and manual-prod procedure (HellFireAE/conductor-engine#39)
+# Spec: private issue (HellFireAE/conductor-engine#39)
 
-Source of truth: GitHub issue HellFireAE/conductor-engine#39 "Align docs with the wp-env, staging, manual-prod procedure for WordPress sites" (open).
+Source of truth: private issue (HellFireAE/conductor-engine#39) (open).
 
 ## Overview
 The conductor-engine docs still describe a DDEV-based WordPress flow, a `ddev pull wpengine` database sync that runs in the wrong direction, and a "dev environment" that does not exist. The owner procedure, dated 2026-12-09, replaces that with a stack-agnostic rule set:

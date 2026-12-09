@@ -1,4 +1,4 @@
-# Spec: Import Gemini Takeout history into OpenClaw memory
+# Spec: private issue (HellFireAE/Cosmo-and-Wanda#3)
 
 Issue: [HellFireAE/Cosmo-and-Wanda#3](https://github.com/HellFireAE/Cosmo-and-Wanda/issues/3)
 

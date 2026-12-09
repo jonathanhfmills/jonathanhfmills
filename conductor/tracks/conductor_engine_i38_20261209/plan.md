@@ -1,4 +1,4 @@
-# Plan: compas router friction (HellFireAE/conductor-engine#38)
+# Plan: private issue (HellFireAE/conductor-engine#38)
 
 Edit target: a working checkout of HellFireAE/HellFireAE, directory config/.claude/hooks/ (the orchestrator submodule at src/HellFireAE). The installed clone at ~/.claude/hooks/hfae is changed only by the Phase 3 pin bump.
 

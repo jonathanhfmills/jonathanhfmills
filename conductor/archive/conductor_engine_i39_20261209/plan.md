@@ -1,4 +1,4 @@
-# Plan: WordPress wp-env, staging and manual-prod procedure (HellFireAE/conductor-engine#39)
+# Plan: private issue (HellFireAE/conductor-engine#39)
 
 Edit target: the conductor-engine docs in the pinned submodule at `conductor-engine/` (files `code_styleguides/wordpress.md`, `workflow.md`, `agents/action.md`, and `docs/adr/`). Docs only. The orchestrator pin bump follows the merge (Phase 3).
 

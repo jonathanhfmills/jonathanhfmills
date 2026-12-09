@@ -1,4 +1,4 @@
-# Spec: compas router friction (HellFireAE/conductor-engine#38)
+# Spec: private issue (HellFireAE/conductor-engine#38)
 
 Source of truth: GitHub issue HellFireAE/conductor-engine#38 (priority: medium).
 
