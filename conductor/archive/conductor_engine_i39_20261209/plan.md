@@ -15,7 +15,7 @@ Edit target: the conductor-engine docs in the pinned submodule at `conductor-eng
   - [x] `workflow.md` line 139: reword to "agents never write to production; staging is deployed by the pipeline after verification passes".
   - [x] `workflow.md` lines 33 and 127: add the WordPress gate list (Figma comp match, Playwright, axe, PHP tests before staging; automatic staging deploy after pass; human-only production promotion). The logic seat runs Playwright as part of its verify step. The action seat owns the Figma comp match, axe and PHP test verdicts.
   - [x] `agents/action.md`: the action seat owns the WordPress Figma comp match, axe and PHP test verdicts.
-  - [ ] Check the acceptance criteria in the spec with `grep` over the three files (no DDEV stack references, no "the dev environment", no "golden clone", no "never write directly to staging").
+  - [x] Check the acceptance criteria in the spec with `grep` over the three files (no DDEV stack references, no "the dev environment", no "golden clone", no "never write directly to staging"). (Teacher grep of all 10 spec criteria over conductor-engine at 3e41bca: PASS)
   - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 - [ ] Task: Phase 3 - roll out
   - [x] Teacher opens the PR from the conductor-engine docs branch into main (needs a token with PR write scope, or a human opens it). PR: https://github.com/HellFireAE/conductor-engine/pull/40, squash-merged as 3e41bca6805da58141ef8107aa730553915cee7e.
