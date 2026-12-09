@@ -3,7 +3,7 @@
 Issue: [HellFireAE/Cosmo-and-Wanda#3](https://github.com/HellFireAE/Cosmo-and-Wanda/issues/3)
 
 ## Overview
-Make the Gemini Apps history (Google Takeout `MyActivity.json`, 7,712 entries, 2025-07 to 2026-12) searchable from OpenClaw memory as per-day markdown.
+Make the Gemini Apps history (Google Takeout Gemini activity export, 7,712 entries) searchable from OpenClaw memory as per-day markdown.
 
 ## Decisions (user, 2026-12-08)
 - One file per day, `memory/gemini/YYYY-MM-DD.md`. No conversation URLs. Daily-note shape: `# YYYY-MM-DD`, then `## HH:MM — topic` sections (times UTC).
@@ -12,7 +12,7 @@ Make the Gemini Apps history (Google Takeout `MyActivity.json`, 7,712 entries, 2
 - Follow the official docs: https://docs.openclaw.ai/reference/memory-config. The feelings seat fetches the page.
 
 ## Functional requirements
-1. Converted output exists: 463 files under `agents/0-student/tmp/openclaw-import/memory/gemini/` (done; converter is a scratch script, not committed).
+1. Converted output exists: 463 files under `memory/gemini/` (done; converter is a scratch script, not committed).
 2. The layout is checked against the docs (extraPaths rules, file format, chunking and size limits, temporalDecay date source). Any mismatch is fixed in the converted files.
 3. Files are copied into the OpenClaw workspace `memory/gemini/`, and `./memory/gemini` is added to `agents.defaults.memorySearch.extraPaths` (superseded by the 2026-12-08 decision in Decision log).
 
@@ -23,7 +23,7 @@ Make the Gemini Apps history (Google Takeout `MyActivity.json`, 7,712 entries, 2
 
 ## Out of scope
 - Conversation grouping, summarising, scrubbing, attachment binaries.
-- Committing the converter script or the raw `MyActivity.json`.
+- Committing the converter script or the raw Google Takeout Gemini activity export.
 - Changes to `config/openclaw/openclaw.json.example` unless the user asks.
 
 ## Decision log
