@@ -58,3 +58,4 @@ This addendum adds to the record above. It does not replace the Decision or Cons
 - A missing clone fails open. The mandatory `make hfae-verify` is the only guard against that.
 - Project wiring is reversible in one command and keeps dated backups outside the repo.
 - Any change to the pin is a reviewed commit in this repo.
+- 2026-12-09: pin moved from 86751b7 to c859333, the HellFireAE squash of PR #14 (compas router auto-registers unknown labels, Teacher allowed at explore, refusals name the unblocking step). Move pins by deliberate commit; `make hfae-verify` checks the clone against HFAE_PIN in the Makefile.
