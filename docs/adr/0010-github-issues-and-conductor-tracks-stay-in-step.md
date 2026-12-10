@@ -32,3 +32,7 @@ Priority and type come from labels (`priority: x`, `bug`, `enhancement`, `docume
 - The hook rewrites tracked files on every stop. Nothing is committed automatically.
 - Issues in repos outside the HellFireAE and jonathanhfmills owners are never listed.
 - Repos with issues disabled (lucid-memory) are skipped silently.
+
+## Notes
+
+2026-12-10: the Stop hook block now opens with a short workflow reminder and lists, under each next-up issue, its track spec and plan paths and the next unticked plan line.
