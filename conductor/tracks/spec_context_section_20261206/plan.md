@@ -17,9 +17,9 @@ Work for the engine section happens in `/home/jon/workspace/conductor-engine`. C
 
 ## Phase 2: Execute
 
-- [ ] Task: Add the `## Track spec` section to `workflow.md` between `## Scales` and `## Guiding Principles`
-- [ ] Task: Create the track files `metadata.json`, `spec.md`, `plan.md` and `index.md` in `conductor/tracks/spec_context_section_20261206/`
-- [ ] Task: Append the track entry to the end of `conductor/tracks.md`
+- [x] Task: Add the `## Track spec` section to `workflow.md` between `## Scales` and `## Guiding Principles`
+- [x] Task: Create the track files `metadata.json`, `spec.md`, `plan.md` and `index.md` in `conductor/tracks/spec_context_section_20261206/`
+- [x] Task: Append the track entry to the end of `conductor/tracks.md`
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 3: Grade

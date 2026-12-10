@@ -7,6 +7,7 @@ Source issue: https://github.com/HellFireAE/conductor-engine/issues/32 (item 4 o
 ## Decisions
 
 - 2026-12-06: No per-track `CONTEXT.md`. It would duplicate `spec.md`; the repo-level `GLOSSARY.md` and `CONTEXT.md` already hold the terms.
+- 2026-12-10: The two conductor-engine#32 tracks are kept on purpose; items 1-3 live in gate_tools_20261206, item 4 (this track) shipped in conductor-engine commit 185350e; ADR 0010 allows several tracks per issue.
 
 ## Overview
 
