@@ -16,7 +16,7 @@
 - [ ] **Track: private issue (jonathanhfmills/jonathanhfmills#5)** *Link: [./tracks/jonathanhfmills_i5_20261207/index.md](./tracks/jonathanhfmills_i5_20261207/index.md)*
 - [~] **Track: private issue (jonathanhfmills/jonathanhfmills#6)** *Link: [./tracks/llamacpp_llamaswap_20261207/index.md](./tracks/llamacpp_llamaswap_20261207/index.md)*
 - [ ] **Track: private issue (HellFireAE/conductor-engine#29)** *Link: [./tracks/persona_matrix_docs_20261206/index.md](./tracks/persona_matrix_docs_20261206/index.md)*
-- [ ] **Track: private issue (HellFireAE/conductor-engine#32)** *Link: [./tracks/spec_context_section_20261206/index.md](./tracks/spec_context_section_20261206/index.md)*
+- [~] **Track: private issue (HellFireAE/conductor-engine#32)** *Link: [./tracks/spec_context_section_20261206/index.md](./tracks/spec_context_section_20261206/index.md)*
 
 ## Archived
 
@@ -30,5 +30,9 @@
 - [x] **Track: private issue (HellFireAE/conductor-engine#21)** *Link: [./archive/conductor_engine_i21_20261207/index.md](./archive/conductor_engine_i21_20261207/index.md)*
 - [x] **Track: private issue (HellFireAE/conductor-engine#23)** *Link: [./archive/conductor_engine_i23_20261207/index.md](./archive/conductor_engine_i23_20261207/index.md)*
 - [x] **Track: private issue (HellFireAE/conductor-engine#39)** *Link: [./archive/conductor_engine_i39_20261209/index.md](./archive/conductor_engine_i39_20261209/index.md)*
+- [x] **Track: private issue (HellFireAE/conductor-engine#42)** *Link: [./archive/conductor_engine_i42_20261211/index.md](./archive/conductor_engine_i42_20261211/index.md)*
+- [x] **Track: private issue (HellFireAE/conductor-engine#51)** *Link: [./archive/conductor_engine_i51_20261211/index.md](./archive/conductor_engine_i51_20261211/index.md)*
+- [x] **Track: private issue (HellFireAE/conductor-engine#52)** *Link: [./archive/conductor_engine_i52_20261211/index.md](./archive/conductor_engine_i52_20261211/index.md)*
 - [x] **Track: private issue (HellFireAE/Cosmo-and-Wanda#3)** *Link: [./archive/cosmo_and_wanda_i3_20261208/index.md](./archive/cosmo_and_wanda_i3_20261208/index.md)*
+- [x] **Track: Reset guard passes quoted or obfuscated script names (HellFireAE/HellFireAE#17)** *Link: [./archive/hellfireae_i17_20261210/index.md](./archive/hellfireae_i17_20261210/index.md)*
 - [x] **Track: private issue (HellFireAE/conductor-engine#28)** *Link: [./archive/typescript_styleguide_20261206/index.md](./archive/typescript_styleguide_20261206/index.md)*

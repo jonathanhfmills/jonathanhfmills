@@ -1,9 +1,9 @@
 {
   "track_id": "spec_context_section_20261206",
   "type": "feature",
-  "status": "new",
+  "status": "in_progress",
   "created_at": "2026-12-06T00:00:00Z",
-  "updated_at": "2026-12-07T23:09:24Z",
+  "updated_at": "2026-12-10T17:00:27Z",
   "issue": "HellFireAE/conductor-engine#32",
   "owns": [
     "workflow.md"
