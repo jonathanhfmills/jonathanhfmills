@@ -39,6 +39,8 @@ CODEX_LIVE="$HOME/.codex/config.toml"
 AGY_LIVE="$HOME/.gemini/antigravity-cli/settings.json"
 HFAE_CLONE="$HOME/.claude/hooks/hfae"
 HOOK_PROBE="$HFAE_CLONE/config/.claude/hooks/compas.sh"
+# Project wiring runs from the engine pin through conductor/hooks (ADR 0012).
+PROJECT_HOOK_PROBE="$REPO/conductor/hooks/compas.sh"
 TS="$(date +%Y%m%d%H%M%S)"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 
@@ -60,7 +62,7 @@ write_live() {
 # Hook groups are matched by command text (hooks/hfae). Only hfae commands are
 # removed from groups; other commands in the same group are kept.
 JQ_HFAE_DEFS='
-def is_hfae: ((.command? // "") | tostring | contains("hooks/hfae"));
+def is_hfae: ((.command? // "") | tostring | (contains("hooks/hfae") or contains("conductor/hooks")));
 def group_has_hfae: (.hooks | type) == "array" and any(.hooks[]; is_hfae);
 def strip_group:
   if group_has_hfae then (.hooks |= map(select(is_hfae | not))) | select((.hooks | length) > 0)
@@ -92,19 +94,19 @@ JQ_WIRE_BODY='
 
 project_mode() {
   local target="${CLAUDE_PROJECT_SETTINGS:-$REPO/.claude/settings.json}"
-  local seed="$SEED/claude/settings.charter.json"
+  local seed="$SEED/claude/settings.charter.project.json"
   local wt='["Write","Edit","MultiEdit","NotebookEdit"]'
   local use_hooks="$HOOKS" have_old=0 bdir="$HOME/.claude/seed-backups/$TS"
   local bfile n removed owned prog
 
   echo "== claude-project: $target"
-  if [ "$UNWIRE" = 0 ] && [ "$HOOKS" = 1 ] && [ ! -f "$HOOK_PROBE" ]; then
+  if [ "$UNWIRE" = 0 ] && [ "$HOOKS" = 1 ] && [ ! -f "$PROJECT_HOOK_PROBE" ]; then
     if [ "$APPLY" = 1 ]; then
       # Refuse before any backup or write: deny-only would leave the gate failing open.
-      echo "ERROR: hfae clone missing at $HFAE_CLONE (probe $HOOK_PROBE); refusing project apply, which would write deny rules with no hook wiring. Run the clone and pin step, then: make hfae-verify" >&2
+      echo "ERROR: engine hooks missing at conductor/hooks (probe $PROJECT_HOOK_PROBE); refusing project apply, which would write deny rules with no hook wiring. Run ./scripts/link-conductor.sh, then: make hooks-verify" >&2
       exit 1
     fi
-    echo "WARN: hfae clone missing at $HFAE_CLONE (probe $HOOK_PROBE); dry-run skips hooks. --apply will REFUSE (rc 1) until the clone exists; run make hfae-verify" >&2
+    echo "WARN: engine hooks missing at conductor/hooks (probe $PROJECT_HOOK_PROBE); dry-run skips hooks. --apply will REFUSE (rc 1) until they exist; run make hooks-verify" >&2
     use_hooks=0
   fi
   if [ -f "$target" ]; then

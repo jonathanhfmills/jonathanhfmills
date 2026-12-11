@@ -1,4 +1,4 @@
-.PHONY: help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways llama-install llama-models llama-swap-config llama-swap router-account litellm-install llama-enable llama-check track-sync track-sync-check check-seeds seed-charter seed-charter-apply seed-charter-project seed-charter-project-apply hfae-verify
+.PHONY: help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways llama-install llama-models llama-swap-config llama-swap router-account litellm-install llama-enable llama-check track-sync track-sync-check check-seeds seed-charter seed-charter-apply seed-charter-project seed-charter-project-apply hfae-verify hooks-verify
 
 .DEFAULT_GOAL := gateways
 
@@ -49,8 +49,9 @@ help:
 	@echo "  seed-charter        check-seeds, then scripts/seed-charter.sh dry-run (shows merge, writes nothing)"
 	@echo "  seed-charter-apply  check-seeds, then scripts/seed-charter.sh --apply (backs up live configs first)"
 	@echo "  seed-charter-project        check-seeds, then seed-charter.sh --project dry-run (repo .claude/settings.json, writes nothing)"
-	@echo "  seed-charter-project-apply  hfae-verify + check-seeds, then seed-charter.sh --project --apply (LIVE for project sessions; see ADR 0011 addendum)"
+	@echo "  seed-charter-project-apply  hfae-verify + hooks-verify + check-seeds, then seed-charter.sh --project --apply (LIVE for project sessions; see ADR 0011 addendum)"
 	@echo "  hfae-verify         Read-only: hooks clone at HEAD pin, hook files bash -n, suite files present (runs no tests)"
+	@echo "  hooks-verify        Read-only: conductor/hooks resolves to conductor-engine/hooks, hook files bash -n, suite files present (runs no tests)"
 	@echo ""
 	@echo "Media (run on desktop: i7-8700K, RTX 3080, separate machine from wanda-box)"
 	@echo "  desktop-tts       faster-qwen3-tts, native CUDA"
@@ -323,7 +324,7 @@ HFAE_PIN ?= c85933329a4984752fadb9227d69872c83274b79
 seed-charter-project: check-seeds
 	bash scripts/seed-charter.sh --project
 
-seed-charter-project-apply: check-seeds hfae-verify
+seed-charter-project-apply: check-seeds hfae-verify hooks-verify
 	bash scripts/seed-charter.sh --project --apply
 
 # Read-only: no test suite runs here. Fails loudly, because a missing clone means hooks fail open.
@@ -342,4 +343,23 @@ hfae-verify:
 		test -f "$$hooks/$$t" || { echo "hfae-verify: missing suite $$t"; rc=1; }; \
 	done; \
 	[ $$rc -eq 0 ] && echo "hfae-verify: hook files present, bash -n ok, four suite files present (suites not run)"; \
+	exit $$rc
+
+# Read-only: engine hooks reached through conductor/hooks (ADR 0012). No test suite runs here.
+hooks-verify:
+	@link="$(CURDIR)/conductor/hooks"; eng="$(CURDIR)/conductor-engine/hooks"; rc=0; \
+	[ -d "$$link" ] && [ -d "$$eng" ] || { echo "hooks-verify: conductor/hooks or conductor-engine/hooks missing; run ./scripts/link-conductor.sh and the engine submodule init"; exit 1; }; \
+	[ "$$(cd "$$link" && pwd -P)" = "$$(cd "$$eng" && pwd -P)" ] || { echo "hooks-verify: conductor/hooks does not resolve into conductor-engine/hooks; run ./scripts/link-conductor.sh"; exit 1; }; \
+	for f in compas.sh agent-gate-compas.sh agent-gate.sh router.sh; do \
+		test -f "$$link/$$f" || { echo "hooks-verify: missing $$link/$$f"; rc=1; continue; }; \
+		bash -n "$$link/$$f" || { echo "hooks-verify: bash -n failed on $$f"; rc=1; }; \
+	done; \
+	test -f "$$link/compas-validate.jq" || { echo "hooks-verify: missing $$link/compas-validate.jq"; rc=1; }; \
+	for t in compas.test.sh agent-gate.test.sh router.test.sh; do \
+		test -f "$$link/$$t" || { echo "hooks-verify: missing suite $$t"; rc=1; }; \
+	done; \
+	pin="$$(git -C "$(CURDIR)" rev-parse :conductor-engine 2>/dev/null)"; head="$$(git -C "$(CURDIR)/conductor-engine" rev-parse HEAD 2>/dev/null)"; \
+	if [ -n "$$pin" ] && [ "$$head" = "$$pin" ]; then echo "hooks-verify: engine HEAD is the recorded pin $$pin"; \
+	else echo "hooks-verify: engine HEAD '$$head' is not the recorded pin '$$pin'; check out the pinned commit (git submodule update conductor-engine)"; rc=1; fi; \
+	[ $$rc -eq 0 ] && echo "hooks-verify: conductor/hooks resolves to conductor-engine/hooks, hook files present, bash -n ok, suite files present (suites not run)"; \
 	exit $$rc
