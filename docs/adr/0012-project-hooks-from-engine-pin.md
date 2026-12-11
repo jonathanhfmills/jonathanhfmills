@@ -1,7 +1,7 @@
 # Project hooks run from the conductor-engine pin, not the hooks clone
 
 ## Status
-Accepted: the wiring (template, seed script, verify target) is accepted. The live flip of `.claude/settings.json` is pending as a separate human step (S6); until then sessions still use the clone. Supersedes only the install-path part of [0011](0011-charter-config-seeds.md) for the project file.
+Accepted and applied: the wiring (template, seed script, verify target) is accepted, and the live flip of `.claude/settings.json` to `conductor/hooks` was applied (S6). A human fresh-session check remains a follow-up. Supersedes only the install-path part of [0011](0011-charter-config-seeds.md) for the project file.
 
 ## Context
 ADR 0011 wires the charter project hooks from a dedicated clone at `$HOME/.claude/hooks/hfae`, pinned by commit. The hook code now lives in the shared, pinned `conductor-engine` submodule under `hooks/`, next to the workflow it serves. Keeping a second copy in a clone outside the repo means two places to pin and verify.
@@ -19,8 +19,7 @@ ADR 0011 wires the charter project hooks from a dedicated clone at `$HOME/.claud
 - **Wire the user-level config to the engine too** — rejected for now: global wiring is a separate design with its own ADR.
 
 ## Consequences
-- Until S6 the live `.claude/settings.json` still points at the clone. Nothing changes for sessions until the human flips the file.
-- A project seed apply between S5 and S6 is not allowed except as a dry run.
+- Sessions now run hooks from `conductor/hooks` (the pinned engine). Rollback: `git checkout f86194c -- .claude/settings.json` restores the clone wiring (f86194c is the last commit before the flip; its file digest is 617079bae974857d4cd2722ed80bf1601f35ab8ef1e3cc479aadb004fd259971). The rollback needs the hooks clone at `$HOME/.claude/hooks/hfae` to still exist.
 - The project file keeps only `$HOME`- or `$CLAUDE_PROJECT_DIR`-relative paths. No literal home path.
 - Hook behaviour follows the engine pin, so an engine bump is a reviewed orchestrator commit, as for any submodule.
 - A missing `conductor/hooks` fails open at the shell level (exit 127), the same accepted gap as ADR 0011 addendum H8. `make hooks-verify` before enablement is the mitigation.

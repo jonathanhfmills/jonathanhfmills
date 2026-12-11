@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -n \"$HFAE_ROUTER_OFF\" ] || bash \"$HOME/.claude/hooks/hfae/config/.claude/hooks/agent-gate-compas.sh\""
+            "command": "[ -n \"$HFAE_ROUTER_OFF\" ] || bash \"$CLAUDE_PROJECT_DIR\"/conductor/hooks/agent-gate-compas.sh"
           }
         ]
       },
@@ -26,7 +26,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -n \"$HFAE_ROUTER_OFF\" ] || bash \"$HOME/.claude/hooks/hfae/config/.claude/hooks/compas.sh\" pretool"
+            "command": "[ -n \"$HFAE_ROUTER_OFF\" ] || bash \"$CLAUDE_PROJECT_DIR\"/conductor/hooks/compas.sh pretool"
           }
         ]
       }
@@ -36,7 +36,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -n \"$HFAE_ROUTER_OFF\" ] || bash \"$HOME/.claude/hooks/hfae/config/.claude/hooks/compas.sh\" subagent-stop"
+            "command": "[ -n \"$HFAE_ROUTER_OFF\" ] || bash \"$CLAUDE_PROJECT_DIR\"/conductor/hooks/compas.sh subagent-stop"
           }
         ]
       }
@@ -46,7 +46,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -n \"$HFAE_ROUTER_OFF\" ] || bash \"$HOME/.claude/hooks/hfae/config/.claude/hooks/compas.sh\" session-start"
+            "command": "[ -n \"$HFAE_ROUTER_OFF\" ] || bash \"$CLAUDE_PROJECT_DIR\"/conductor/hooks/compas.sh session-start"
           }
         ]
       }
