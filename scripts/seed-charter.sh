@@ -191,10 +191,11 @@ jq --slurpfile seed "$SEED/claude/settings.charter.json" --argjson uh "$use_hook
   def ishfae: ((.hooks // []) | any(.command? // "" | contains("hooks/hfae")));
   ($seed[0]) as $s
   | .permissions.deny = (reduce (((.permissions.deny // []) + $s.permissions.deny)[]) as $x ([]; if index($x) == null then . + [$x] else . end))
-  | if $uh == 1 then
-      .hooks = (reduce ($s.hooks | keys[]) as $ev (
+  | if ($uh == 1 and ((($s.hooks // {}) | length) > 0 or ((.hooks // {}) | length) > 0)) then
+      .hooks = (reduce (((((.hooks // {}) | keys) + (($s.hooks // {}) | keys)) | unique)[]) as $ev (
         (.hooks // {});
-        .[$ev] = (((.[$ev] // []) | map(select(ishfae | not))) + $s.hooks[$ev])))
+        ((((.[$ev] // []) | map(select(ishfae | not))) + (($s.hooks // {})[$ev] // []))) as $g
+        | if ($g | length) == 0 then del(.[$ev]) else .[$ev] = $g end))
     else . end
 ' "$TMP/c.old" > "$TMP/c.new"
 if [ "$APPLY" = 1 ]; then
