@@ -1,4 +1,4 @@
-.PHONY: help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways llama-install llama-models llama-swap-config llama-swap router-account litellm-install llama-enable llama-check track-sync track-sync-check check-seeds seed-charter seed-charter-apply seed-charter-project seed-charter-project-apply hfae-verify hooks-verify
+.PHONY: help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways llama-install llama-models llama-swap-config llama-swap router-account litellm-install llama-enable llama-check track-sync track-sync-check check-seeds seed-charter seed-charter-apply seed-charter-project seed-charter-project-apply hooks-verify
 
 .DEFAULT_GOAL := gateways
 
@@ -49,8 +49,7 @@ help:
 	@echo "  seed-charter        check-seeds, then scripts/seed-charter.sh dry-run (shows merge, writes nothing)"
 	@echo "  seed-charter-apply  check-seeds, then scripts/seed-charter.sh --apply (backs up live configs first)"
 	@echo "  seed-charter-project        check-seeds, then seed-charter.sh --project dry-run (repo .claude/settings.json, writes nothing)"
-	@echo "  seed-charter-project-apply  hfae-verify + hooks-verify + check-seeds, then seed-charter.sh --project --apply (LIVE for project sessions; see ADR 0011 addendum)"
-	@echo "  hfae-verify         Read-only: hooks clone at HEAD pin, hook files bash -n, suite files present (runs no tests)"
+	@echo "  seed-charter-project-apply  hooks-verify + check-seeds, then seed-charter.sh --project --apply (LIVE for project sessions; see ADR 0011 addendum)"
 	@echo "  hooks-verify        Read-only: conductor/hooks resolves to conductor-engine/hooks, hook files bash -n, suite files present (runs no tests)"
 	@echo ""
 	@echo "Media (run on desktop: i7-8700K, RTX 3080, separate machine from wanda-box)"
@@ -317,33 +316,12 @@ seed-charter-apply: check-seeds
 	bash scripts/seed-charter.sh --apply
 
 # -- project-level wiring (ADR 0011 addendum 2026-12-08) --------------------------
-# Hooks clone and its pin. Moving the pin is a reviewed commit, never --remote.
-HFAE_CLONE ?= $(HOME)/.claude/hooks/hfae
-HFAE_PIN ?= c85933329a4984752fadb9227d69872c83274b79
 
 seed-charter-project: check-seeds
 	bash scripts/seed-charter.sh --project
 
-seed-charter-project-apply: check-seeds hfae-verify hooks-verify
+seed-charter-project-apply: check-seeds hooks-verify
 	bash scripts/seed-charter.sh --project --apply
-
-# Read-only: no test suite runs here. Fails loudly, because a missing clone means hooks fail open.
-hfae-verify:
-	@test -d "$(HFAE_CLONE)/.git" || { echo "hfae-verify: clone missing at $(HFAE_CLONE) -- hooks would fail open; run the clone and pin step first"; exit 1; }
-	@head=$$(git -C "$(HFAE_CLONE)" rev-parse HEAD 2>/dev/null) || { echo "hfae-verify: cannot read HEAD in $(HFAE_CLONE)"; exit 1; }; \
-	[ "$$head" = "$(HFAE_PIN)" ] || { echo "hfae-verify: HEAD $$head is not the pin $(HFAE_PIN)"; exit 1; }; \
-	echo "hfae-verify: HEAD is the pin $(HFAE_PIN)"
-	@hooks="$(HFAE_CLONE)/config/.claude/hooks"; rc=0; \
-	for f in compas.sh agent-gate-compas.sh agent-gate.sh router.sh; do \
-		test -f "$$hooks/$$f" || { echo "hfae-verify: missing $$hooks/$$f"; rc=1; continue; }; \
-		bash -n "$$hooks/$$f" || { echo "hfae-verify: bash -n failed on $$f"; rc=1; }; \
-	done; \
-	test -f "$$hooks/compas-validate.jq" || { echo "hfae-verify: missing $$hooks/compas-validate.jq"; rc=1; }; \
-	for t in compas.test.sh agent-gate.test.sh router.test.sh; do \
-		test -f "$$hooks/$$t" || { echo "hfae-verify: missing suite $$t"; rc=1; }; \
-	done; \
-	[ $$rc -eq 0 ] && echo "hfae-verify: hook files present, bash -n ok, four suite files present (suites not run)"; \
-	exit $$rc
 
 # Read-only: engine hooks reached through conductor/hooks (ADR 0012). No test suite runs here.
 hooks-verify:

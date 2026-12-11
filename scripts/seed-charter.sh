@@ -37,8 +37,6 @@ SEED="$REPO/config"
 CLAUDE_LIVE="$HOME/.claude/settings.json"
 CODEX_LIVE="$HOME/.codex/config.toml"
 AGY_LIVE="$HOME/.gemini/antigravity-cli/settings.json"
-HFAE_CLONE="$HOME/.claude/hooks/hfae"
-HOOK_PROBE="$HFAE_CLONE/config/.claude/hooks/compas.sh"
 # Project wiring runs from the engine pin through conductor/hooks (ADR 0012).
 PROJECT_HOOK_PROBE="$REPO/conductor/hooks/compas.sh"
 TS="$(date +%Y%m%d%H%M%S)"
@@ -59,10 +57,10 @@ write_live() {
 }
 
 # --- Project mode (claude only, tracked <repo>/.claude/settings.json) ---
-# Hook groups are matched by command text (hooks/hfae). Only hfae commands are
+# Hook groups are matched by command text (conductor/hooks). Only hfae commands are
 # removed from groups; other commands in the same group are kept.
 JQ_HFAE_DEFS='
-def is_hfae: ((.command? // "") | tostring | (contains("hooks/hfae") or contains("conductor/hooks")));
+def is_hfae: ((.command? // "") | tostring | contains("conductor/hooks"));
 def group_has_hfae: (.hooks | type) == "array" and any(.hooks[]; is_hfae);
 def strip_group:
   if group_has_hfae then (.hooks |= map(select(is_hfae | not))) | select((.hooks | length) > 0)
@@ -182,19 +180,14 @@ fi
 # --- Claude ---
 echo "== claude: $CLAUDE_LIVE"
 use_hooks=$HOOKS
-if [ "$HOOKS" = 1 ] && [ ! -f "$HOOK_PROBE" ]; then
-  echo "WARN: hfae clone missing ($HOOK_PROBE); skipping hooks" >&2
-  use_hooks=0
-fi
 if [ -f "$CLAUDE_LIVE" ]; then cp "$CLAUDE_LIVE" "$TMP/c.old"; else echo '{}' > "$TMP/c.old"; fi
 jq --slurpfile seed "$SEED/claude/settings.charter.json" --argjson uh "$use_hooks" '
-  def ishfae: ((.hooks // []) | any(.command? // "" | contains("hooks/hfae")));
   ($seed[0]) as $s
   | .permissions.deny = (reduce (((.permissions.deny // []) + $s.permissions.deny)[]) as $x ([]; if index($x) == null then . + [$x] else . end))
   | if ($uh == 1 and ((($s.hooks // {}) | length) > 0 or ((.hooks // {}) | length) > 0)) then
       .hooks = (reduce (((((.hooks // {}) | keys) + (($s.hooks // {}) | keys)) | unique)[]) as $ev (
         (.hooks // {});
-        ((((.[$ev] // []) | map(select(ishfae | not))) + (($s.hooks // {})[$ev] // []))) as $g
+        (((.[$ev] // []) + (($s.hooks // {})[$ev] // []))) as $g
         | if ($g | length) == 0 then del(.[$ev]) else .[$ev] = $g end))
     else . end
 ' "$TMP/c.old" > "$TMP/c.new"
