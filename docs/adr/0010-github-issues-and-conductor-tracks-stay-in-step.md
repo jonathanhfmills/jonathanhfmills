@@ -24,7 +24,7 @@ Priority and type come from labels (`priority: x`, `bug`, `enhancement`, `docume
 ## Considered Options
 - **Track state only in conductor** — rejected: issues are what other people and repos see, so they stay authoritative.
 - **Non-blocking stop hook that only prints** — rejected: the table must reach the model as its to-do list, and a printed message does not.
-- **Writing to GitHub (close issues, post comments) from the hook** — rejected: closing and merging stay human-gated.
+- **Writing to GitHub (close issues, post comments) from the hook** — rejected: the hook stays read-only; closing and merging are charter calls made by the agents, see the 2026-12-11 note.
 
 ## Consequences
 - Closed work is archived automatically; archived tracks stay in git history and in `conductor/archive/`.
@@ -36,3 +36,5 @@ Priority and type come from labels (`priority: x`, `bug`, `enhancement`, `docume
 ## Notes
 
 2026-12-10: the Stop hook block now opens with a short workflow reminder and lists, under each next-up issue, its track spec and plan paths and the next unticked plan line.
+
+2026-12-11: closing issues and merging pull requests are charter calls, not human gates. The owner confirmed none of these systems reach production or customers, so a wrong call is fixed by a later amendment or by reopening the issue. Before the Teacher-and-feelings chain closes an issue it must have the Teacher check the issue's acceptance against the merged work and the feelings seat gut-check it with the logic facts in the question; the closing comment says what was verified and what was not. The hook still never writes to GitHub.

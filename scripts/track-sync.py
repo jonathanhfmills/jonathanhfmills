@@ -36,7 +36,7 @@ BLOCK_CAP = 3
 REMINDER = """Workflow reminder (read conductor/workflow.md before acting):
 - The Teacher writes and locks the plan; students write and commit only after a Teacher PASS.
 - Issue comments and plan ticks follow the same path: student writes, Teacher grades.
-- Closing and merging stay human-gated.
+- Closing and merging are charter calls: the Teacher checks acceptance, the feelings seat gut-checks with the logic facts, then the agent acts. The hook never writes to GitHub.
 """
 
 
