@@ -49,6 +49,15 @@
             "command": "[ -n \"$HFAE_ROUTER_OFF\" ] || bash \"$CLAUDE_PROJECT_DIR\"/conductor/hooks/compas.sh session-start"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$HFAE_ROUTER_OFF\" ] || { [ -f \"$CLAUDE_PROJECT_DIR\"/conductor-engine/scripts/status-glyph.py ] && timeout 5 python3 \"$CLAUDE_PROJECT_DIR\"/conductor-engine/scripts/status-glyph.py 2>/dev/null | grep -E '^(☣|total=)'; true; }",
+            "timeout": 10
+          }
+        ]
       }
     ]
   },
