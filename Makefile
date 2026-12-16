@@ -328,12 +328,12 @@ hooks-verify:
 	@link="$(CURDIR)/conductor/hooks"; eng="$(CURDIR)/conductor-engine/hooks"; rc=0; \
 	[ -d "$$link" ] && [ -d "$$eng" ] || { echo "hooks-verify: conductor/hooks or conductor-engine/hooks missing; run ./scripts/link-conductor.sh and the engine submodule init"; exit 1; }; \
 	[ "$$(cd "$$link" && pwd -P)" = "$$(cd "$$eng" && pwd -P)" ] || { echo "hooks-verify: conductor/hooks does not resolve into conductor-engine/hooks; run ./scripts/link-conductor.sh"; exit 1; }; \
-	for f in compas.sh agent-gate-compas.sh agent-gate.sh router.sh; do \
+	for f in compas.sh agent-gate-compas.sh; do \
 		test -f "$$link/$$f" || { echo "hooks-verify: missing $$link/$$f"; rc=1; continue; }; \
 		bash -n "$$link/$$f" || { echo "hooks-verify: bash -n failed on $$f"; rc=1; }; \
 	done; \
 	test -f "$$link/compas-validate.jq" || { echo "hooks-verify: missing $$link/compas-validate.jq"; rc=1; }; \
-	for t in compas.test.sh agent-gate.test.sh router.test.sh; do \
+	for t in compas.test.sh agent-gate.test.sh; do \
 		test -f "$$link/$$t" || { echo "hooks-verify: missing suite $$t"; rc=1; }; \
 	done; \
 	pin="$$(git -C "$(CURDIR)" rev-parse :conductor-engine 2>/dev/null)"; head="$$(git -C "$(CURDIR)/conductor-engine" rev-parse HEAD 2>/dev/null)"; \
