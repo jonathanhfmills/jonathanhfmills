@@ -245,4 +245,26 @@ elif [ "$APPLY" = 1 ]; then
 else
   echo "missing; --apply would create symlink -> $WANT"
 fi
+# --- Global instruction files (symlinks into the CLI homes; never clobber) ---
+link_instr() {
+  local want="$1" live="$2"
+  if [ -L "$live" ] && [ "$(readlink "$live")" = "$want" ]; then
+    echo "ok: $live"
+  elif [ -f "$live" ] && [ ! -s "$live" ] && [ ! -L "$live" ]; then
+    if [ "$APPLY" = 1 ]; then rm -f "$live"; ln -s "$want" "$live"; echo "replaced empty file: $live"
+    else echo "empty file; --apply would replace with link -> $want: $live"; fi
+  elif [ -e "$live" ] || [ -L "$live" ]; then
+    echo "exists, not our symlink; will not clobber: $live (want -> $want)"
+  elif [ "$APPLY" = 1 ]; then
+    mkdir -p "$(dirname "$live")"; ln -s "$want" "$live"; echo "symlink created: $live"
+  else
+    echo "missing; --apply would link $live -> $want"
+  fi
+}
+echo "== instructions"
+link_instr "$SEED/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+link_instr "$SEED/codex/AGENTS.md" "$HOME/.codex/AGENTS.md"
+link_instr "$SEED/agy/GEMINI.md" "$HOME/.gemini/GEMINI.md"
+link_instr "$SEED/agy/rules/charter-gut-check.md" "$HOME/.gemini/config/rules/charter-gut-check.md"
+
 [ "$APPLY" = 1 ] || echo "(dry-run; use --apply to write)"

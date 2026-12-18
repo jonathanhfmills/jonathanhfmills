@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Scan tracked charter seed fragments for secret/personal patterns (ADR 0011).
-# Scope: config/{claude,codex,agy} *.charter.* files and config/claude/agents.
+# Scope: config/{claude,codex,agy} *.charter.* files, global instruction files (CLAUDE.md, AGENTS.md, GEMINI.md, rules/*.md) and config/claude/agents.
+# Project-scope .claude/rules and .claude/skills are not scanned.
 # Prints file:line and the pattern name only, never the matched text.
 # CHECK_SEEDS_ROOT overrides the repo root (used for testing).
 set -euo pipefail
@@ -15,6 +16,12 @@ for d in claude codex agy; do
   dir="$root/config/$d"
   [ -d "$dir" ] || continue
   while IFS= read -r -d '' f; do files+=("$f"); done < <(find "$dir" -type f -name '*.charter.*' -print0)
+done
+for d in claude codex agy; do
+  dir="$root/config/$d"
+  [ -d "$dir" ] || continue
+  while IFS= read -r -d '' f; do files+=("$f"); done < <(find "$dir" -maxdepth 1 -type f \( -name 'CLAUDE.md' -o -name 'AGENTS.md' -o -name 'GEMINI.md' \) -print0)
+  [ -d "$dir/rules" ] && while IFS= read -r -d '' f; do files+=("$f"); done < <(find "$dir/rules" -type f -name '*.md' -print0)
 done
 agents="$root/config/claude/agents"
 if [ -d "$agents" ]; then
