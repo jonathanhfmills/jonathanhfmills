@@ -20,6 +20,7 @@ The charter (Student and Teacher seats, hooks, agent definitions) must survive a
 - Fragments must stay free of secrets; the check is a pattern scan and not a proof, so review diffs too.
 - Hook wiring is gated on that file's presence, so it follows whichever revision the dedicated clone has checked out.
 - Read-only for codex depends on callers passing the flag.
+- 2026-12-20: `make check-seeds` also runs `scripts/check-standing-rules.sh`, so a drift between the shared Standing rules bullets of config/claude/CLAUDE.md, config/codex/AGENTS.md and config/agy/GEMINI.md stops every `seed-charter*` target before any config is merged (HellFireAE/conductor-engine#168). It does not block a commit: the orchestrator has no CI and works on one main branch, and a pre-commit hook needs an install step and can be bypassed. A drift made between seed runs is found at the next run of the check.
 
 ## Addendum 2026-12-08: project-level hook wiring
 

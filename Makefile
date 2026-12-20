@@ -45,7 +45,7 @@ help:
 	@echo "  (none of these are part of 'gateways'; lms-server is never disabled here -- plan Phase 4)"
 	@echo ""
 	@echo "Charter seeds (ADR 0011)"
-	@echo "  check-seeds         Scan config/{claude,codex,agy} charter fragments for secrets/personal paths"
+	@echo "  check-seeds         Scan config/{claude,codex,agy} charter fragments for secrets/personal paths, and fail if the shared Standing rules bullets in the three seat files differ"
 	@echo "  seed-charter        check-seeds, then scripts/seed-charter.sh dry-run (shows merge, writes nothing)"
 	@echo "  seed-charter-apply  check-seeds, then scripts/seed-charter.sh --apply (backs up live configs first)"
 	@echo "  seed-charter-project        check-seeds, then seed-charter.sh --project dry-run (repo .claude/settings.json, writes nothing)"
@@ -308,6 +308,7 @@ track-sync:
 # --- charter config seeds (ADR 0011) ---
 check-seeds:
 	bash scripts/check-seeds.sh
+	bash scripts/check-standing-rules.sh
 
 seed-charter: check-seeds
 	bash scripts/seed-charter.sh
