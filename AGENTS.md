@@ -10,6 +10,7 @@ A personal orchestrator repository that manages project submodules, tracks daily
 | `LANGUAGE.md` | Rejected framings, behavioral rules, and resolved ambiguities for AI agents |
 | `CONTEXT.md` | Relationships, examples, Tags reference, and HITL classification framework |
 | `CONTEXT-MAP.md` | High-level map of bounded contexts and their relationships |
+| `FORKING.md` | How to fork this workspace: clone, `make verify`, `make bootstrap`, `make scan-identity` |
 
 ## Subdirectories
 | Directory | Purpose |
