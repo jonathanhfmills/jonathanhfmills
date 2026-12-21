@@ -48,3 +48,11 @@ make scan-identity
 `make scan-identity` changes nothing. It derives four values from your checkout and environment: the owner part of the `origin` remote URL, your home directory, and the author name and author email of the latest commit. It then lists every tracked regular file that contains one of them, as `path:line: pattern-name`. It prints the path but never the matching line. Values shorter than four characters are skipped and binary files are not searched. It prints a `scan-identity: patterns:` line first and a summary line such as `scan-identity: 12 files, 4 patterns, 0 findings` last. It exits 0 when nothing matches, 1 on a finding or on a failure (no git work tree, no value derivable, unreadable file), and 2 on a bad argument.
 
 Run it in your fork after your first commit, so the latest commit carries your own identity, and replace what it lists. In a fresh clone the latest commit is still the original author's, so the author hits show where that identity sits. It is not part of `make verify` or `make bootstrap`.
+
+## 5. Add a repository
+
+```
+make add-repo-steps REPO_NAME=<name> REPO_URL=<url>
+```
+
+`make add-repo-steps` changes nothing: it only prints the steps that add a repository as a submodule under `src/<name>`. It first checks that the name is one path component (letters, digits, `.`, `_` and `-`, starting with a letter or digit), that the address is `https://...`, `ssh://...` or `git@host:path` and uses only letters, digits and the punctuation characters listed in the header of `scripts/add-repo-steps.sh`, and that `src/<name>` does not exist and is not listed in `.gitmodules` or in the index. When a check fails it prints one line and exits 1; a bad option or a wrong argument count exits 2. When all checks pass it prints three numbered steps: `git submodule add`, `make verify`, and a `chore:` commit of `.gitmodules` and the new path. Run them yourself, in order, and stop at the first one that fails. The helper runs only read-only git commands and never adds, stages or commits, so nothing is added until you run step 1.
