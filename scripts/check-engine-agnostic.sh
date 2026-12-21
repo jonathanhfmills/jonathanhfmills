@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
 # Scan the pinned conductor-engine checkout for owner-specific terms.
 # The engine must stay agnostic: a fork gets predictable defaults and its own overrides.
-# The owner's identity is derived from this checkout when the script runs, so no personal
-# value is written here: the home directory ($HOME), the owner of the origin remote URL,
-# and the author name of HEAD. A derived value shorter than 4 characters is not searched.
-# In a fork the script therefore looks for the forker's identity, not the original owner's.
+# The identity terms are derived when the script runs, so no personal value is written here:
+# the home directory ($HOME, from the environment), and the owner of the origin remote URL
+# and the author name of HEAD, both read from the repository that holds this script. The
+# three values need not belong to one person. A value that is missing or shorter than 4
+# characters is not searched, so coverage changes if the author of HEAD changes. In a fork
+# the script searches for the values its own environment and repository yield.
+# The repository name and the owner domain are kept as literals (STATIC_PATTERN below).
 # Usage: scripts/check-engine-agnostic.sh [engine_dir]    (default: <repo root>/conductor-engine)
 #        scripts/check-engine-agnostic.sh --self-test
 # Exit 0: clean. Exit 1: at least one hit. Exit 2: usage error or no file scanned.
 set -u
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
-# Terms that cannot be derived from the checkout. Add a term here when a new kind of owner-specific text appears.
+# Terms kept as literals. Add a term here when a new kind of owner-specific text appears.
 STATIC_PATTERN='git-orchestrator|hellfireae\.com'
 # Engine paths to scan, relative to the engine checkout. Missing paths are skipped.
 SCAN_PATHS=(workflow.md docs hooks scripts git-hooks)
