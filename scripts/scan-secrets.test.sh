@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scan-secrets.test.sh: fixture tests for scan-secrets.sh (24 cases).
+# scan-secrets.test.sh: fixture tests for scan-secrets.sh (30 cases).
 #
 # Builds scratch repos under a mktemp directory that a trap removes. It never
 # touches the live checkout and never creates a git remote. Fixture tokens are
@@ -26,6 +26,11 @@ TOK_SLACK="$(printf 'xox%s-' b)0123456789ab"
 TOK_AWS="$(printf 'AK%s' IA)ABCDEFGHIJKLMNOP"
 SHORT_GHP="$(printf 'gh%s_' p)abcdefghijklmnopqrs"
 SHORT_AWS="$(printf 'AK%s' IA)ABCDEFGHIJKLMNO"
+SHORT_PAT="$(printf 'github_%s_' pat)abcdefghijklmnopqrs"
+SHORT_GHO="$(printf 'gh%s_' o)abcdefghijklmnopqrs"
+SHORT_OAI="$(printf 's%s-' k)abcdefghijklmnopqrs"
+SHORT_GOOG="$(printf '%s%s' A Iza)abcdefghijklmnopqrstuvwxyz012"
+SHORT_SLACK="$(printf 'xox%s-' b)012345678"
 
 N=0
 NAME=""
@@ -185,5 +190,49 @@ run_scan --root "$TMP/c1"
 want_rc 0
 first_line "scan-secrets: patterns: github-token-ghp github-pat github-token-gho openai-style-key google-api-key private-key slack-token aws-access-key"
 
-echo "scan-secrets.test: all 24 cases passed"
+# 25 short-pat
+begin 25 short-pat
+d="$TMP/c25"; mkrepo "$d"; printf '%s\n' "$SHORT_PAT" > "$d/a.txt"; commit_all "$d"
+run_scan --root "$d"
+want_rc 0
+last_line "scan-secrets: 1 files, 8 patterns, 0 findings"
+
+# 26 short-gho
+begin 26 short-gho
+d="$TMP/c26"; mkrepo "$d"; printf '%s\n' "$SHORT_GHO" > "$d/a.txt"; commit_all "$d"
+run_scan --root "$d"
+want_rc 0
+last_line "scan-secrets: 1 files, 8 patterns, 0 findings"
+
+# 27 short-openai
+begin 27 short-openai
+d="$TMP/c27"; mkrepo "$d"; printf '%s\n' "$SHORT_OAI" > "$d/a.txt"; commit_all "$d"
+run_scan --root "$d"
+want_rc 0
+last_line "scan-secrets: 1 files, 8 patterns, 0 findings"
+
+# 28 short-google
+begin 28 short-google
+d="$TMP/c28"; mkrepo "$d"; printf '%s\n' "$SHORT_GOOG" > "$d/a.txt"; commit_all "$d"
+run_scan --root "$d"
+want_rc 0
+last_line "scan-secrets: 1 files, 8 patterns, 0 findings"
+
+# 29 short-slack
+begin 29 short-slack
+d="$TMP/c29"; mkrepo "$d"; printf '%s\n' "$SHORT_SLACK" > "$d/a.txt"; commit_all "$d"
+run_scan --root "$d"
+want_rc 0
+last_line "scan-secrets: 1 files, 8 patterns, 0 findings"
+
+# 30 two-in-one-file
+begin 30 two-in-one-file
+d="$TMP/c30"; mkrepo "$d"; printf '%s\n%s\n' "$TOK_GHP" "$TOK_GHO" > "$d/a.txt"; commit_all "$d"
+run_scan --root "$d"
+want_rc 1
+has_line "a.txt:1: github-token-ghp"
+has_line "a.txt:2: github-token-gho"
+last_line "scan-secrets: 1 files, 8 patterns, 2 findings"
+
+echo "scan-secrets.test: all 30 cases passed"
 exit 0
