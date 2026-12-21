@@ -49,6 +49,8 @@ make scan-identity
 
 Run it in your fork after your first commit, so the latest commit carries your own identity, and replace what it lists. In a fresh clone the latest commit is still the original author's, so the author hits show where that identity sits. It is not part of `make verify` or `make bootstrap`.
 
+`make scan-identity` finds only text derived from those four values in the current tracked files, so a clean result does not mean nothing personal remains. For example, the wakatime badge near the top of `README.md` embeds a personal wakatime user id in its URL, which the scan cannot find. Replace or remove that badge by hand, and do the same for any other badge or link that embeds a personal id. Older commits keep their original author.
+
 `make scan-secrets` also changes nothing. It lists every tracked regular text file that contains text shaped like one of eight credentials (GitHub tokens and personal access tokens, OpenAI-style and Google API keys, private key headers, Slack tokens and AWS access key ids), as `path:line: pattern-name`, and never prints the matched text. It exits 0 when nothing matches, 1 on a finding or a failure and 2 on a bad argument. It searches the current tracked files only, not history, and a short fixed list cannot prove that a repository holds no secrets. It is not part of `make verify` or `make bootstrap`.
 
 ## 5. Add a repository
