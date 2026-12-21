@@ -8,7 +8,7 @@
 - Each script exits non-zero on failure and zero on pass
 - `verdict` is written only by the teacher, as documented in ADR 0022, `workflow.md` and `agents/action.md`
 
-Work for the engine section happens in `/home/jon/workspace/conductor-engine`. Commit there first, then bump the engine pointer in this repository only when the caller asks.
+Work for the engine section happens in `~/workspace/conductor-engine`. Commit there first, then bump the engine pointer in this repository only when the caller asks.
 
 ## Phase 1: Gate runner
 

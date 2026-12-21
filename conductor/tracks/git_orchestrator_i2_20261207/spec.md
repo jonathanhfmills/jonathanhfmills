@@ -8,7 +8,7 @@ Issue: [HellFireAE/git-orchestrator#2](https://github.com/HellFireAE/git-orchest
 
 ## Summary
 
-Create a `/debate` skill at `/home/jon/userspace/src/orchestrator/skills/` that runs a multi-agent adversarial session. Variant of `/grill-with-docs` with parallel debating agents, each reading only their designated AI file. Main Claude thread orchestrates.
+Create a `/debate` skill at `~/userspace/src/orchestrator/skills/` that runs a multi-agent adversarial session. Variant of `/grill-with-docs` with parallel debating agents, each reading only their designated AI file. Main Claude thread orchestrates.
 
 ## Context
 
@@ -31,7 +31,7 @@ Gemini (feelings debater) reads GEMINI.md  ─┤  parallel round 1
 
 ## Skill Location
 
-`/home/jon/userspace/src/orchestrator/skills/debate/SKILL.md`
+`~/userspace/src/orchestrator/skills/debate/SKILL.md`
 
 ## Debate Flow
 

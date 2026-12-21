@@ -9,11 +9,11 @@ Note: shipped via conductor-engine PR #33 and #36 (merged to main); plan predate
 - Both source URLs cited; no verbatim copied passages
 - Checklist present at the end of `typescript.md`
 
-Work for the guide happens in `/home/jon/workspace/conductor-engine` on branch `seat-agents`. Commit there first, then bump the engine pointer in this repository only when the caller asks.
+Work for the guide happens in `~/workspace/conductor-engine` on branch `seat-agents`. Commit there first, then bump the engine pointer in this repository only when the caller asks.
 
 ## Phase 1: Explore
 
-- [x] Task: Find the convention in `/home/jon/workspace/conductor-engine/code_styleguides` (index table format, pack layout, opt-in wording, bullet style used by `python.md` and `shell.md`)
+- [x] Task: Find the convention in `~/workspace/conductor-engine/code_styleguides` (index table format, pack layout, opt-in wording, bullet style used by `python.md` and `shell.md`)
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
 ## Phase 2: Execute
