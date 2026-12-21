@@ -19,6 +19,7 @@ Architectural Decision Records for the orchestrator. Each file documents a singl
 | `0009-llamacpp-llamaswap-litellm-router.md` | llama.cpp + llama-swap per node, LiteLLM on wanda for priority and failover across nodes |
 | `0010-github-issues-and-conductor-tracks-stay-in-step.md` | Every open issue has a track; close archives, reopen unarchives; Stop hook shows the status markdown |
 | `0012-project-hooks-from-engine-pin.md` | Project hooks run from the pinned conductor-engine via `conductor/hooks`, not the hooks clone; `make hooks-verify` checks the pin |
+| `0013-forkable-workspace-bootstrap.md` | A fork starts from `.gitmodules` and pinned gitlinks: `make verify`, `make bootstrap`, `make scan-identity`, `make add-repo-steps` and the root `FORKING.md` |
 
 ## For AI Agents
 
