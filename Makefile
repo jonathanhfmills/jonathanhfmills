@@ -1,4 +1,4 @@
-.PHONY: add-repo-steps help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways llama-install llama-models llama-swap-config llama-swap router-account litellm-install llama-enable llama-check track-sync track-sync-check check-seeds seed-charter seed-charter-apply seed-charter-project seed-charter-project-apply hooks-verify verify bootstrap scan-identity
+.PHONY: add-repo-steps help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways llama-install llama-models llama-swap-config llama-swap router-account litellm-install llama-enable llama-check track-sync track-sync-check check-seeds seed-charter seed-charter-apply seed-charter-project seed-charter-project-apply hooks-verify verify bootstrap scan-identity scan-secrets
 
 .DEFAULT_GOAL := gateways
 
@@ -54,6 +54,7 @@ help:
 	@echo "  verify              Read-only: every .gitmodules path present, at its pinned commit and clean, plus hooks-verify"
 	@echo "  bootstrap           Fresh clone: init missing submodules, link the engine, then verify (refuses on any drifted or dirty checkout)"
 	@echo "  scan-identity       Report tracked files that carry this checkout's owner identity (read-only; exits 1 on the owner's own checkout by design)"
+	@echo "  scan-secrets        Report tracked files that contain credential-shaped text (read-only; exits 1 on a finding)"
 	@echo "  add-repo-steps      Print the steps that add a repo as a submodule (read-only; usage: make add-repo-steps REPO_NAME=<name> REPO_URL=<url>)"
 	@echo ""
 	@echo "Media (run on desktop: i7-8700K, RTX 3080, separate machine from wanda-box)"
@@ -359,6 +360,10 @@ bootstrap:
 # Read-only: lists tracked files that carry the origin owner, home path, or HEAD author identity. Not part of verify or bootstrap.
 scan-identity:
 	@bash scripts/scan-identity.sh
+
+# Read-only: lists tracked files that contain credential-shaped text (eight fixed patterns). Not part of verify or bootstrap.
+scan-secrets:
+	@bash scripts/scan-secrets.sh
 
 # Read-only: prints the steps that add a repo as a submodule; changes nothing
 add-repo-steps:
