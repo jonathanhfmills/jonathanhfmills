@@ -129,7 +129,7 @@ project_mode() {
     def keep_group: (has("matcher") | not) or (.matcher != "");
     $s[0].hooks | with_entries(.value |= (map(narrow) | map(select(keep_group))))
   ' > "$TMP/ps.json"
-  if grep -q '/home/jon' "$TMP/ps.json"; then
+  if grep -Eq '/home/[A-Za-z0-9_.-]+' "$TMP/ps.json"; then
     echo "ERROR: seed carries a literal home path; refusing" >&2; exit 1
   fi
 

@@ -9,7 +9,7 @@ set -euo pipefail
 root="${CHECK_SEEDS_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
 names=(github-token-ghp github-pat github-token-gho openai-style-key google-api-key env-block auth-json bearer-header home-path custom-endpoints trusted-workspaces)
-regexes=('ghp_' 'github_pat_' 'gho_' 'sk-[A-Za-z0-9]{20,}' 'AIza[0-9A-Za-z_-]{30,}' '"env"' 'auth\.json' 'Bearer ' '/home/jon' 'customEndpoints' 'trustedWorkspaces')
+regexes=('ghp_' 'github_pat_' 'gho_' 'sk-[A-Za-z0-9]{20,}' 'AIza[0-9A-Za-z_-]{30,}' '"env"' 'auth\.json' 'Bearer ' '/home/[A-Za-z0-9_.-]+' 'customEndpoints' 'trustedWorkspaces')
 
 files=()
 for d in claude codex agy; do
