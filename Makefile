@@ -1,4 +1,4 @@
-.PHONY: help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways llama-install llama-models llama-swap-config llama-swap router-account litellm-install llama-enable llama-check track-sync track-sync-check check-seeds seed-charter seed-charter-apply seed-charter-project seed-charter-project-apply hooks-verify verify
+.PHONY: help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways llama-install llama-models llama-swap-config llama-swap router-account litellm-install llama-enable llama-check track-sync track-sync-check check-seeds seed-charter seed-charter-apply seed-charter-project seed-charter-project-apply hooks-verify verify bootstrap
 
 .DEFAULT_GOAL := gateways
 
@@ -52,6 +52,7 @@ help:
 	@echo "  seed-charter-project-apply  hooks-verify + check-seeds, then seed-charter.sh --project --apply (LIVE for project sessions; see ADR 0011 addendum)"
 	@echo "  hooks-verify        Read-only: conductor/hooks resolves to conductor-engine/hooks, hook files bash -n, suite files present (runs no tests)"
 	@echo "  verify              Read-only: every .gitmodules path present, at its pinned commit and clean, plus hooks-verify"
+	@echo "  bootstrap           Fresh clone: init missing submodules, link the engine, then verify (refuses on any drifted or dirty checkout)"
 	@echo ""
 	@echo "Media (run on desktop: i7-8700K, RTX 3080, separate machine from wanda-box)"
 	@echo "  desktop-tts       faster-qwen3-tts, native CUDA"
@@ -347,3 +348,8 @@ hooks-verify:
 # Read-only: submodules present, pinned and clean, then the engine hook link check (ADR 0012). Never writes.
 verify:
 	@rc=0; bash scripts/verify-workspace.sh || rc=1; $(MAKE) --no-print-directory hooks-verify || rc=1; exit $$rc
+
+# Initialises missing submodules and links the engine, then runs the hook link check. Refuses on any drifted or dirty checkout.
+bootstrap:
+	@bash scripts/bootstrap-workspace.sh
+	@$(MAKE) --no-print-directory hooks-verify
