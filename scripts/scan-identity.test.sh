@@ -1,0 +1,240 @@
+#!/usr/bin/env bash
+# scan-identity.test.sh: fixture tests for scripts/scan-identity.sh.
+# Every repository used here lives under a mktemp directory. The origin owner
+# reaches the script through --origin-url, so no remote is created anywhere.
+set -u
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+SCAN=${SCAN:-$HERE/scan-identity.sh}
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+
+T=$(mktemp -d) || exit 1
+trap 'rm -rf "$T"' EXIT
+FAKEHOME=$T/fakehome
+mkdir -p "$FAKEHOME"
+URL=https://example.invalid/acme-org/repo.git
+PAT='scan-identity: patterns: origin-owner home-path author-name author-email'
+PAT3='scan-identity: patterns: home-path author-name author-email'
+RC=0
+
+fail() {
+  echo "FAIL $1"
+  exit 1
+}
+
+# nodisclose FILE: true when FILE holds none of the derived values.
+nodisclose() {
+  ! grep -q -F -e 'acme-org' -e 'Pat Example' -e 'pat@example.invalid' -e "$FAKEHOME" "$1"
+}
+
+# want LINE...: write the expected stdout, one line per argument, to $T/want.
+want() {
+  printf '%s\n' "$@" > "$T/want"
+}
+
+# run ARGS...: run the script with the fake home; stdout to $T/out, rc to RC.
+run() {
+  HOME=$FAKEHOME bash "$SCAN" "$@" > "$T/out" 2>/dev/null
+  RC=$?
+}
+
+# expect NAME WANT_RC: stdout must equal $T/want, disclose nothing, and rc must match.
+expect() {
+  nodisclose "$T/out" || fail "$1"
+  cmp -s "$T/out" "$T/want" || fail "$1"
+  [ "$RC" -eq "$2" ] || fail "$1"
+}
+
+# init_fx DIR: repository with the two clean base files, no commit yet.
+init_fx() {
+  mkdir -p "$1" && HOME=$FAKEHOME git init -q "$1" 2>/dev/null && printf 'plain\n' > "$1/a.txt" && printf 'plain\n' > "$1/b.txt"
+}
+
+# commit_fx DIR: stage everything in the fixture and commit with the fixed identity.
+commit_fx() {
+  HOME=$FAKEHOME git -C "$1" add -A && HOME=$FAKEHOME GIT_AUTHOR_NAME='Pat Example' GIT_AUTHOR_EMAIL='pat@example.invalid' GIT_COMMITTER_NAME='Pat Example' GIT_COMMITTER_EMAIL='pat@example.invalid' git -C "$1" commit -q -m fixture
+}
+
+# mk NAME: fixture $T/NAME with the two base files committed.
+mk() {
+  init_fx "$T/$1" && commit_fx "$T/$1" || fail "fixture $1"
+}
+
+# clean: two clean tracked files, the owner passed through --origin-url.
+mk C1
+run --origin-url "$URL" --root "$T/C1"
+want "$PAT" 'scan-identity: 2 files, 4 patterns, 0 findings'
+expect clean 0
+
+# org: the owner slug on line 2 of a.txt.
+mk ORG
+printf 'hello\nsee acme-org here\n' > "$T/ORG/a.txt"
+commit_fx "$T/ORG"
+run --origin-url "$URL" --root "$T/ORG"
+want "$PAT" 'a.txt:2: origin-owner' 'scan-identity: 2 files, 4 patterns, 1 findings'
+expect org 1
+
+# home: the fake home path on line 1 of h.txt.
+mk HOMEF
+printf '%s\n' "$FAKEHOME" > "$T/HOMEF/h.txt"
+commit_fx "$T/HOMEF"
+run --origin-url "$URL" --root "$T/HOMEF"
+want "$PAT" 'h.txt:1: home-path' 'scan-identity: 3 files, 4 patterns, 1 findings'
+expect home 1
+
+# name: the author name on line 3 of n.txt.
+mk NAMEF
+printf 'plain\nplain\nby Pat Example\n' > "$T/NAMEF/n.txt"
+commit_fx "$T/NAMEF"
+run --origin-url "$URL" --root "$T/NAMEF"
+want "$PAT" 'n.txt:3: author-name' 'scan-identity: 3 files, 4 patterns, 1 findings'
+expect name 1
+
+# email: the author email on line 1 of e.txt.
+mk EMAILF
+printf 'pat@example.invalid\n' > "$T/EMAILF/e.txt"
+commit_fx "$T/EMAILF"
+run --origin-url "$URL" --root "$T/EMAILF"
+want "$PAT" 'e.txt:1: author-email' 'scan-identity: 3 files, 4 patterns, 1 findings'
+expect email 1
+
+# twoonline: two values on one line of t.txt.
+mk TWO
+printf 'acme-org and Pat Example\n' > "$T/TWO/t.txt"
+commit_fx "$T/TWO"
+run --origin-url "$URL" --root "$T/TWO"
+want "$PAT" 't.txt:1: origin-owner' 't.txt:1: author-name' 'scan-identity: 3 files, 4 patterns, 2 findings'
+expect twoonline 1
+
+# spaces: a path with a space in a directory name.
+mk SP
+mkdir -p "$T/SP/dir with space"
+printf 'acme-org\n' > "$T/SP/dir with space/f.txt"
+commit_fx "$T/SP"
+run --origin-url "$URL" --root "$T/SP"
+want "$PAT" 'dir with space/f.txt:1: origin-owner' 'scan-identity: 3 files, 4 patterns, 1 findings'
+expect spaces 1
+
+# untracked: a file that is never added.
+mk UT
+printf 'acme-org\n' > "$T/UT/u.txt"
+run --origin-url "$URL" --root "$T/UT"
+want "$PAT" 'scan-identity: 2 files, 4 patterns, 0 findings'
+expect untracked 0
+
+# symlink: a tracked link whose target lies outside the fixture.
+mk SL
+printf 'acme-org\n' > "$T/outside.txt"
+ln -s "$T/outside.txt" "$T/SL/l.txt"
+commit_fx "$T/SL"
+run --origin-url "$URL" --root "$T/SL"
+want "$PAT" 'scan-identity: 2 files, 4 patterns, 0 findings'
+expect symlink 0
+
+# gitlink: a submodule entry with no repository behind it.
+mk GL
+GLSHA=$(HOME=$FAKEHOME git -C "$T/GL" rev-parse HEAD)
+HOME=$FAKEHOME git -C "$T/GL" update-index --add --cacheinfo "160000,$GLSHA,sub/x" || fail gitlink
+HOME=$FAKEHOME GIT_AUTHOR_NAME='Pat Example' GIT_AUTHOR_EMAIL='pat@example.invalid' GIT_COMMITTER_NAME='Pat Example' GIT_COMMITTER_EMAIL='pat@example.invalid' git -C "$T/GL" commit -q -m gitlink || fail gitlink
+run --origin-url "$URL" --root "$T/GL"
+want "$PAT" 'scan-identity: 2 files, 4 patterns, 0 findings'
+expect gitlink 0
+
+# binary: a NUL byte before the owner slug.
+mk BN
+printf 'x\000acme-org\n' > "$T/BN/bin.dat"
+commit_fx "$T/BN"
+run --origin-url "$URL" --root "$T/BN"
+want "$PAT" 'scan-identity: 3 files, 4 patterns, 0 findings'
+expect binary 0
+
+# noorigin: no --origin-url and no origin remote; the owner value is not derivable.
+mk NO
+run --root "$T/NO"
+want "$PAT3" 'scan-identity: 2 files, 3 patterns, 0 findings'
+expect noorigin 0
+
+# nopatterns: unborn HEAD, no origin, HOME=/ (shorter than 4 characters).
+mkdir -p "$T/NP"
+HOME=$FAKEHOME git init -q "$T/NP" 2>/dev/null || fail nopatterns
+HOME=/ bash "$SCAN" --root "$T/NP" > "$T/out" 2>/dev/null
+RC=$?
+want 'scan-identity: no identity values could be derived'
+expect nopatterns 1
+
+# notrepo: a plain directory that is not a work tree.
+mkdir -p "$T/NR"
+run --root "$T/NR"
+want "scan-identity: not a git work tree: $(cd "$T/NR" && pwd -P)"
+expect notrepo 1
+
+# subdir: a subdirectory of a work tree is not a work tree root.
+mk SD
+mkdir -p "$T/SD/sub"
+run --root "$T/SD/sub"
+want "scan-identity: not a git work tree: $(cd "$T/SD/sub" && pwd -P)"
+expect subdir 1
+
+# unreadable: a tracked file mode 000 (needs a non-root user to fail the read).
+if [ "$(id -u)" -eq 0 ]; then
+  fail unreadable-needs-nonroot
+fi
+mk UR
+printf 'secret\n' > "$T/UR/secret.txt"
+commit_fx "$T/UR"
+chmod 000 "$T/UR/secret.txt"
+run --origin-url "$URL" --root "$T/UR"
+want "$PAT" 'scan-identity: cannot read secret.txt' 'scan-identity: 3 files, 4 patterns, 0 findings'
+expect unreadable 1
+
+# badarg: bad arguments exit 2 with empty stdout.
+run --bogus
+[ "$RC" -eq 2 ] && [ ! -s "$T/out" ] || fail badarg
+run --root
+[ "$RC" -eq 2 ] && [ ! -s "$T/out" ] || fail badarg
+run --origin-url
+[ "$RC" -eq 2 ] && [ ! -s "$T/out" ] || fail badarg
+
+# noroot: --root names a path that does not exist.
+run --root "$T/does-not-exist"
+want "scan-identity: no such root directory $T/does-not-exist"
+expect noroot 1
+
+# relroot: clean fixture named by a relative --root from its parent.
+( cd "$T" && HOME=$FAKEHOME bash "$SCAN" --origin-url "$URL" --root C1 > "$T/out" 2>/dev/null )
+RC=$?
+want "$PAT" 'scan-identity: 2 files, 4 patterns, 0 findings'
+expect relroot 0
+
+# readonly: an org run changes neither the index, HEAD, status nor any file.
+mk RO
+printf 'hello\nsee acme-org here\n' > "$T/RO/a.txt"
+commit_fx "$T/RO"
+HOME=$FAKEHOME git -C "$T/RO" status --porcelain > /dev/null
+snap() {
+  HOME=$FAKEHOME git -C "$T/RO" status --porcelain
+  HOME=$FAKEHOME git -C "$T/RO" rev-parse HEAD
+  (cd "$T/RO" && find . -type f -not -path './.git/*' | sort | xargs sha256sum)
+  cksum < "$T/RO/.git/index"
+}
+snap > "$T/snap1"
+run --origin-url "$URL" --root "$T/RO"
+want "$PAT" 'a.txt:2: origin-owner' 'scan-identity: 2 files, 4 patterns, 1 findings'
+expect readonly 1
+snap > "$T/snap2"
+cmp -s "$T/snap1" "$T/snap2" || fail readonly
+
+# words: the script never adds, commits, pushes, checks out or configures git.
+for w in 'git add' 'git commit' 'git push' 'git checkout' 'git config'; do
+  n=$(grep -c -F -- "$w" "$HERE/scan-identity.sh")
+  [ "$n" = 0 ] || fail words
+done
+
+# makefile: text check of the build tree Makefile (never run make here).
+MK=$HERE/../Makefile
+[ "$(grep -c -x 'scan-identity:' "$MK")" = 1 ] || fail makefile
+[ "$(grep -A1 -x 'scan-identity:' "$MK" | sed -n 2p)" = "$(printf '\t@bash scripts/scan-identity.sh')" ] || fail makefile
+grep '^\.PHONY:' "$MK" | grep -q -w 'scan-identity' || fail makefile
+[ "$(grep -c '@echo "  scan-identity' "$MK")" = 1 ] || fail makefile
+
+echo "scan-identity tests: all passed"
+exit 0

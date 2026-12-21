@@ -1,4 +1,4 @@
-.PHONY: help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways llama-install llama-models llama-swap-config llama-swap router-account litellm-install llama-enable llama-check track-sync track-sync-check check-seeds seed-charter seed-charter-apply seed-charter-project seed-charter-project-apply hooks-verify verify bootstrap
+.PHONY: help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways llama-install llama-models llama-swap-config llama-swap router-account litellm-install llama-enable llama-check track-sync track-sync-check check-seeds seed-charter seed-charter-apply seed-charter-project seed-charter-project-apply hooks-verify verify bootstrap scan-identity
 
 .DEFAULT_GOAL := gateways
 
@@ -53,6 +53,7 @@ help:
 	@echo "  hooks-verify        Read-only: conductor/hooks resolves to conductor-engine/hooks, hook files bash -n, suite files present (runs no tests)"
 	@echo "  verify              Read-only: every .gitmodules path present, at its pinned commit and clean, plus hooks-verify"
 	@echo "  bootstrap           Fresh clone: init missing submodules, link the engine, then verify (refuses on any drifted or dirty checkout)"
+	@echo "  scan-identity       Report tracked files that carry this checkout's owner identity (read-only; exits 1 on the owner's own checkout by design)"
 	@echo ""
 	@echo "Media (run on desktop: i7-8700K, RTX 3080, separate machine from wanda-box)"
 	@echo "  desktop-tts       faster-qwen3-tts, native CUDA"
@@ -353,3 +354,7 @@ verify:
 bootstrap:
 	@bash scripts/bootstrap-workspace.sh
 	@$(MAKE) --no-print-directory hooks-verify
+
+# Read-only: lists tracked files that carry the origin owner, home path, or HEAD author identity. Not part of verify or bootstrap.
+scan-identity:
+	@bash scripts/scan-identity.sh
