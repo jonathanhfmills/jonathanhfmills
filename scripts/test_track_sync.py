@@ -9,6 +9,7 @@ import io
 import json
 import re
 import tempfile
+import types
 import unittest
 import uuid
 from contextlib import redirect_stdout
@@ -80,6 +81,57 @@ class HookTest(unittest.TestCase):
         out = self.run_hook(issues)
         numbered = re.findall(r"^\d+\. ", out["reason"], re.M)
         self.assertEqual(len(numbered), 5)
+
+
+class DiscoverOwnersTest(unittest.TestCase):
+    def discover(self, origin_url, mounts=None):
+        self.gh = mock.Mock(side_effect=RuntimeError("no gh"))
+        patches = {
+            "MOUNTS": dict(mounts or {}),
+            "ERRORS": [],
+            "PUBLIC": set(),
+            "OWNERS": {mod.ORG},
+            "walk_submodules": lambda base, rel="": None,
+            "gh": self.gh,
+        }
+        for name, value in patches.items():
+            p = mock.patch.object(mod, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        run = mock.patch.object(mod.subprocess, "run", return_value=types.SimpleNamespace(stdout=origin_url))
+        run.start()
+        self.addCleanup(run.stop)
+        return mod.discover_repos()
+
+    def view_calls(self):
+        return [c.args for c in self.gh.call_args_list if c.args[:2] == ("repo", "view")]
+
+    def test_https_origin_owner_is_added(self):
+        repos = self.discover("https://github.com/forkowner/proj.git")
+        self.assertIn("forkowner", mod.OWNERS)
+        self.assertIn("forkowner/proj", repos)
+        self.assertIn("forkowner/proj", [c[2] for c in self.view_calls()])
+
+    def test_ssh_origin_owner_is_added(self):
+        repos = self.discover("git@github.com:forkowner/proj.git")
+        self.assertIn("forkowner", mod.OWNERS)
+        self.assertIn("forkowner/proj", repos)
+        self.assertIn("forkowner/proj", [c[2] for c in self.view_calls()])
+
+    def test_unparsable_origin_adds_no_owner(self):
+        self.discover("file:///srv/git/proj", mounts={"other/mounted": ["src/x"]})
+        self.assertEqual(mod.OWNERS, {mod.ORG})
+        self.assertEqual(self.view_calls(), [])
+
+    def test_empty_origin_adds_no_owner(self):
+        self.discover("", mounts={"other/mounted": ["src/x"]})
+        self.assertEqual(mod.OWNERS, {mod.ORG})
+        self.assertEqual(self.view_calls(), [])
+
+    def test_origin_owner_is_not_the_hub_org_lookup(self):
+        self.discover("https://github.com/forkowner/proj.git")
+        lists = [c for c in self.gh.call_args_list if c.args[:3] == ("repo", "list", mod.ORG)]
+        self.assertEqual(len(lists), 1)
 
 
 if __name__ == "__main__":

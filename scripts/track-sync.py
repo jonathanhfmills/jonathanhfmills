@@ -48,7 +48,7 @@ def gh(*args):
     return json.loads(p.stdout or "null")
 
 
-OWNERS = {ORG, "jonathanhfmills"}
+OWNERS = {ORG}  # the origin remote's owner is added in discover_repos(); no person is named in code
 MOUNTS = {}   # "Owner/Repo" -> [mount paths]; "" path marks the orchestrator's own repo
 ERRORS = []
 PUBLIC = set()  # repos known public; the orchestrator repo is public, so nothing from other repos is copied into tracked files
@@ -91,8 +91,10 @@ def discover_repos():
     """Every repo mounted at src/* or under (recursively), the orchestrator's own repo, and the org's repos."""
     walk_submodules(ROOT)
     origin = subprocess.run(["git", "-C", str(ROOT), "remote", "get-url", "origin"], capture_output=True, text=True).stdout
-    if git_url(origin):
-        MOUNTS.setdefault(git_url(origin), []).append("(orchestrator root)")
+    origin_repo = git_url(origin)
+    if origin_repo:
+        MOUNTS.setdefault(origin_repo, []).append("(orchestrator root)")
+        OWNERS.add(origin_repo.split("/")[0])
     listed = set()
     try:
         for r in gh("repo", "list", ORG, "--limit", "100", "--no-archived", "--json", "name,isPrivate"):
