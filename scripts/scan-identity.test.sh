@@ -54,6 +54,11 @@ commit_fx() {
   HOME=$FAKEHOME git -C "$1" add -A && HOME=$FAKEHOME GIT_AUTHOR_NAME='Pat Example' GIT_AUTHOR_EMAIL='pat@example.invalid' GIT_COMMITTER_NAME='Pat Example' GIT_COMMITTER_EMAIL='pat@example.invalid' git -C "$1" commit -q -m fixture
 }
 
+# commit_as DIR NAME EMAIL: stage everything in the fixture and commit with the given identity.
+commit_as() {
+  HOME=$FAKEHOME git -C "$1" add -A && HOME=$FAKEHOME GIT_AUTHOR_NAME="$2" GIT_AUTHOR_EMAIL="$3" GIT_COMMITTER_NAME="$2" GIT_COMMITTER_EMAIL="$3" git -C "$1" commit -q -m fixture
+}
+
 # mk NAME: fixture $T/NAME with the two base files committed.
 mk() {
   init_fx "$T/$1" && commit_fx "$T/$1" || fail "fixture $1"
@@ -153,9 +158,8 @@ run --root "$T/NO"
 want "$PAT3" 'scan-identity: 2 files, 3 patterns, 0 findings'
 expect noorigin 0
 
-# nopatterns: unborn HEAD, no origin, HOME=/ (shorter than 4 characters).
-mkdir -p "$T/NP"
-HOME=$FAKEHOME git init -q "$T/NP" 2>/dev/null || fail nopatterns
+# nopatterns: one commit by a name and an email both shorter than 4 characters, HOME=/, no origin.
+init_fx "$T/NP" && commit_as "$T/NP" 'Ab' 'a@b' || fail nopatterns
 HOME=/ bash "$SCAN" --root "$T/NP" > "$T/out" 2>/dev/null
 RC=$?
 want 'scan-identity: no identity values could be derived'
@@ -222,6 +226,88 @@ want "$PAT" 'a.txt:2: origin-owner' 'scan-identity: 2 files, 4 patterns, 1 findi
 expect readonly 1
 snap > "$T/snap2"
 cmp -s "$T/snap1" "$T/snap2" || fail readonly
+
+# hist: the owner's commits sit under a bot commit on HEAD; both authors are searched.
+mk HB
+printf 'plain\n' > "$T/HB/c.txt"
+commit_fx "$T/HB"
+printf 'plain\n' > "$T/HB/d.txt"
+commit_fx "$T/HB"
+printf 'Pat Example\npat@example.invalid\n' > "$T/HB/n.txt"
+commit_as "$T/HB" 'Bot Example' 'bot@example.invalid'
+run --origin-url "$URL" --root "$T/HB"
+want 'scan-identity: patterns: origin-owner home-path author-name author-name author-email author-email' 'n.txt:1: author-name' 'n.txt:2: author-email' 'scan-identity: 5 files, 6 patterns, 2 findings'
+expect hist 1
+
+# shallowwin: a shallow clone sees HEAD and two earlier commits; it prints the note and searches that window.
+mk SW
+printf 'plain\n' > "$T/SW/c.txt"
+commit_fx "$T/SW"
+printf 'plain\n' > "$T/SW/d.txt"
+commit_fx "$T/SW"
+printf 'Pat Example\npat@example.invalid\n' > "$T/SW/n.txt"
+commit_as "$T/SW" 'Bot Example' 'bot@example.invalid'
+HOME=$FAKEHOME git -C "$T/SW" rev-parse HEAD~2 > "$T/SW/.git/shallow" || fail shallowwin
+run --origin-url "$URL" --root "$T/SW"
+want 'scan-identity: patterns: origin-owner home-path author-name author-name author-email author-email' 'scan-identity: note: shallow clone, identities come from the visible history only' 'n.txt:1: author-name' 'n.txt:2: author-email' 'scan-identity: 5 files, 6 patterns, 2 findings'
+expect shallowwin 1
+
+# short: an author name and email both shorter than 4 characters are not searched; the owner's values remain.
+mk SH
+printf 'plain\n' > "$T/SH/c.txt"
+commit_fx "$T/SH"
+printf 'Ab\na@b\n' > "$T/SH/s.txt"
+commit_as "$T/SH" 'Ab' 'a@b'
+run --origin-url "$URL" --root "$T/SH"
+want 'scan-identity: patterns: origin-owner home-path author-name author-email' 'scan-identity: 4 files, 4 patterns, 0 findings'
+expect short 0
+
+# nohist: HEAD's commit object is missing, so the history cannot be read and the scan stops.
+mk NH
+NHSHA=$(HOME=$FAKEHOME git -C "$T/NH" rev-parse HEAD) || fail nohist
+NHOBJ=$T/NH/.git/objects/${NHSHA:0:2}/${NHSHA:2}
+[ -f "$NHOBJ" ] || fail nohist
+rm -f "$NHOBJ"
+run --origin-url "$URL" --root "$T/NH"
+want "scan-identity: cannot read history of $(cd "$T/NH" && pwd -P) (no commit at HEAD, or history unreadable)"
+expect nohist 1
+
+# brokenref: the branch HEAD names points at an absent object; the history cannot be read.
+mk BR
+BRREF=$(HOME=$FAKEHOME git -C "$T/BR" symbolic-ref HEAD) || fail brokenref
+printf '%s\n' 0000000000000000000000000000000000000000 > "$T/BR/.git/$BRREF" || fail brokenref
+HOME=$FAKEHOME git -C "$T/BR" log --format=%an HEAD > /dev/null 2>&1 && fail brokenref
+run --origin-url "$URL" --root "$T/BR"
+want "scan-identity: cannot read history of $(cd "$T/BR" && pwd -P) (no commit at HEAD, or history unreadable)"
+expect brokenref 1
+
+# unborn: a repository with no commit yet; the history cannot be read.
+mkdir -p "$T/UB" && HOME=$FAKEHOME git init -q "$T/UB" 2>/dev/null || fail unborn
+run --origin-url "$URL" --root "$T/UB"
+want "scan-identity: cannot read history of $(cd "$T/UB" && pwd -P) (no commit at HEAD, or history unreadable)"
+expect unborn 1
+
+# sortnames, sortmails: a failed sort of one author list stops the scan. The PATH
+# shim exits 1 only for the chosen read (mails hold '@', names do not) and hands
+# the other read to the real sort.
+REALSORT=$(command -v sort) || fail sortshim
+mk SF
+for c in 'sortnames names' 'sortmails mails'; do
+  name=${c% *}
+  mkdir -p "$T/$name" || fail "$name"
+  cat > "$T/$name/sort" <<EOF || fail "$name"
+#!/usr/bin/env bash
+in=\$(cat)
+kind=names
+case \$in in *@*) kind=mails ;; esac
+[ "\$kind" != ${c#* } ] || exit 1
+printf '%s\n' "\$in" | "$REALSORT" "\$@"
+EOF
+  chmod +x "$T/$name/sort" || fail "$name"
+  PATH=$T/$name:$PATH run --origin-url "$URL" --root "$T/SF"
+  want "scan-identity: cannot read history of $(cd "$T/SF" && pwd -P) (no commit at HEAD, or history unreadable)"
+  expect "$name" 1
+done
 
 # words: the script never adds, commits, pushes, checks out or configures git.
 for w in 'git add' 'git commit' 'git push' 'git checkout' 'git config'; do

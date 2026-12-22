@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
 # scan-identity.sh: report tracked files that carry the identity of this checkout's owner.
 #
-# Read-only. It derives four values from the checkout itself, so no personal
+# Read-only. It derives its values from the checkout itself, so no personal
 # value is written in this file: the owner slug of the origin remote URL (or of
 # the URL given with --origin-url, which skips the remote lookup), the
-# home directory ($HOME), and the author name and author email of HEAD. It
-# searches every tracked regular file that is not a symlink (fixed strings,
-# case-sensitive, text files only) and prints `<path>:<line>: <pattern name>`
-# for each matching line. It never prints a matched value. A value shorter
-# than 4 characters is not searched. Out of scope: file names, binary files,
-# untracked files, other cases and spellings of a value, and submodule
-# contents. Exit 0 when nothing matches, 1 on a finding or any failure (no work
-# tree, no derivable value, a file that cannot be read), 2 on a bad argument.
+# home directory ($HOME), and every distinct author name and author email in
+# the history reachable from HEAD, so a bot or backup commit on top does not
+# hide the owner. It searches every tracked regular file that is not a symlink
+# (fixed strings, case-sensitive, text files only) and prints
+# `<path>:<line>: <pattern name>` for each matching line. It never prints a
+# matched value. A value shorter than 4 characters is not searched. A shallow
+# clone derives identities from its visible history only, and prints a note
+# line saying so. Out of scope: file names, binary files, untracked files,
+# other cases and spellings of a value, and submodule contents. Exit 0 when
+# nothing matches, 1 on a finding or any failure (no work tree, no derivable
+# value, no readable history at HEAD, a file that cannot be read), 2 on a bad
+# argument.
 set -u
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
@@ -73,13 +77,23 @@ fi
 owner=$(printf '%s\n' "$url" | sed -n -E 's#^([A-Za-z][A-Za-z0-9+.-]*://[^/]*/|[^/:@]+@[^:/]+:)([^/]+)/.*#\2#p')
 add origin-owner "$owner"
 add home-path "${HOME:-}"
-add author-name "$(git -C "$ROOT" log -1 --format=%an HEAD 2>/dev/null)"
-add author-email "$(git -C "$ROOT" log -1 --format=%ae HEAD 2>/dev/null)"
+if ! names_raw=$(git -C "$ROOT" log --format='%an' HEAD 2>/dev/null) ||
+   ! mails_raw=$(git -C "$ROOT" log --format='%ae' HEAD 2>/dev/null) ||
+   ! names_list=$(printf '%s\n' "$names_raw" | LC_ALL=C sort -u) ||
+   ! mails_list=$(printf '%s\n' "$mails_raw" | LC_ALL=C sort -u); then
+  echo "scan-identity: cannot read history of $ROOT (no commit at HEAD, or history unreadable)"
+  exit 1
+fi
+while IFS= read -r v; do add author-name "$v"; done <<<"$names_list"
+while IFS= read -r v; do add author-email "$v"; done <<<"$mails_list"
 if [ "${#vals[@]}" -eq 0 ]; then
   echo "scan-identity: no identity values could be derived"
   exit 1
 fi
 echo "scan-identity: patterns: ${names[*]}"
+if [ "$(git -C "$ROOT" rev-parse --is-shallow-repository 2>/dev/null)" = true ]; then
+  echo "scan-identity: note: shallow clone, identities come from the visible history only"
+fi
 
 lst=$(mktemp) || exit 1
 trap 'rm -f "$lst"' EXIT
