@@ -1,4 +1,4 @@
-.PHONY: add-repo-steps help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways llama-install llama-models llama-swap-config llama-swap router-account litellm-install llama-enable llama-check track-sync track-sync-check check-seeds seed-charter seed-charter-apply seed-charter-project seed-charter-project-apply hooks-verify verify bootstrap scan-identity scan-secrets
+.PHONY: add-repo-steps help gateway-accounts gateway-acls openclaw-gateway hermes-gateway cosmo-cli-config lms-cli lms-server desktop-tts desktop-stt gateways llama-install llama-models llama-swap-config llama-swap router-account litellm-install llama-enable llama-check track-sync track-sync-check check-seeds seed-charter seed-charter-apply seed-charter-project seed-charter-project-apply hooks-verify verify bootstrap scan-identity scan-secrets claude-remote-control-install claude-remote-control-disable
 
 .DEFAULT_GOAL := gateways
 
@@ -60,6 +60,10 @@ help:
 	@echo "Media (run on desktop: i7-8700K, RTX 3080, separate machine from wanda-box)"
 	@echo "  desktop-tts       faster-qwen3-tts, native CUDA"
 	@echo "  desktop-stt       faster-whisper turbo via speaches, native CUDA"
+	@echo ""
+	@echo "Claude Remote Control (user unit; setup and boot steps in config/systemd/claude-remote-control.md)"
+	@echo "  claude-remote-control-install  Install and enable the user unit (no sudo; backs up a differing unit first; does not restart)"
+	@echo "  claude-remote-control-disable Disable and stop the user unit (keeps the unit file for one-command re-enable)"
 
 # =============================================================================
 # Gateways: wanda (openclaw), cosmo (hermes), lms (shared GPU inference).
@@ -368,3 +372,27 @@ scan-secrets:
 # Read-only: prints the steps that add a repo as a submodule; changes nothing
 add-repo-steps:
 	@bash scripts/add-repo-steps.sh "$(REPO_NAME)" "$(REPO_URL)"
+
+# -- Claude Remote Control user unit (config/systemd/claude-remote-control.service) --
+# No sudo. Installs a copy of the unit into the user's systemd dir. Linger (boot without login) is NOT set here: see the setup doc.
+claude-remote-control-install:
+	@test -x "$(HOME)/.local/bin/claude" || { echo "missing $(HOME)/.local/bin/claude; install Claude Code first" >&2; exit 1; }
+	mkdir -p "$(HOME)/.config/systemd/user"
+	@dst="$(HOME)/.config/systemd/user/claude-remote-control.service"; \
+	if [ -f "$$dst" ] && ! cmp -s "$(CURDIR)/config/systemd/claude-remote-control.service" "$$dst"; then \
+	  dir="$(HOME)/.local/state/claude-remote-control"; \
+	  mkdir -p "$$dir" || { echo "backup failed: cannot create $$dir; unit not installed" >&2; exit 1; }; \
+	  bak="$$(mktemp "$$dir/claude-remote-control.service.$$(date +%Y%m%d-%H%M%S).XXXXXX.bak")" || { echo "backup failed: cannot create a backup file in $$dir; unit not installed" >&2; exit 1; }; \
+	  cp "$$dst" "$$bak" || { echo "backup failed: cannot copy $$dst to $$bak; unit not installed" >&2; exit 1; }; \
+	  echo "backed up differing unit to $$bak"; \
+	fi; \
+	install -m 0644 "$(CURDIR)/config/systemd/claude-remote-control.service" "$$dst"
+	systemctl --user daemon-reload
+	systemctl --user enable --now claude-remote-control.service
+	@echo "Enabled and started if it was not running. Not restarted here; check: systemctl --user status claude-remote-control.service"
+	@echo "Boot without login needs linger, which is not set by this target. See config/systemd/claude-remote-control.md"
+
+# Disables and stops the user unit. Keeps the unit file, so re-enable is: make claude-remote-control-install
+claude-remote-control-disable:
+	systemctl --user disable --now claude-remote-control.service
+	@echo "Disabled and stopped. Unit file kept at $(HOME)/.config/systemd/user/claude-remote-control.service"

@@ -1,0 +1,19 @@
+[Unit]
+Description=Claude Code Remote Control for %h/workspace
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=%h/workspace
+Environment=PATH=%h/.lucid/bin:%h/.local/bin:%h/.npm-global/bin:/usr/local/bin:/usr/bin:%h/.lmstudio/bin
+Environment=CLAUDE_CODE_DISABLE_1M_CONTEXT=1
+Environment=CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING=1
+Environment=CLAUDE_CODE_EFFORT_LEVEL=medium
+Environment=OMX_MCP_WORKDIR_ROOTS=%h/workspace
+Environment=LUCID_EMBEDDING_URL=http://127.0.0.1:1234/v1
+Environment=LUCID_EMBEDDING_MODEL=text-embedding-embeddinggemma-2
+ExecStart=%h/.local/bin/claude remote-control --name workspace --spawn same-dir
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target
